@@ -1,0 +1,2 @@
+# 525_Project
+FL - SNN, CNN-LSTM, 1D-CNN, TCN
