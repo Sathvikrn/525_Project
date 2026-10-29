@@ -1,0 +1,27 @@
+<section id="ownership" style="background:#FAFAF8;color:#2B2B2B;font-family:'IBM Plex Sans', Arial, sans-serif;padding:96px 128px 140px;display:flex;flex-direction:column;gap:40px">
+<h2 style="font-size:56px;font-weight:600;line-height:1.15;color:#1A1A1A">Who edits what</h2>
+<div style="display:flex;gap:64px">
+<div style="flex:1;display:flex;flex-direction:column;gap:16px">
+<h3 style="font-size:42px;font-weight:600;color:#1A1A1A">Shared, already built and tested</h3>
+<ul style="font-size:33px;line-height:1.55;color:#2B2B2B">
+<li>Data pipeline and subject split</li>
+<li>Missing-sensor rules</li>
+<li>Centralized trainer (FL ready for later)</li>
+<li>Metrics, robustness, saving runs</li>
+<li>Website and plug-in discovery</li>
+<li>CNN-LSTM plug-in</li>
+</ul>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px">
+<h3 style="font-size:42px;font-weight:600;color:#1A1A1A">Teammates: one folder each</h3>
+<ul style="font-size:33px;line-height:1.55;color:#2B2B2B">
+<li>Teammate A: src/models/plugins/cnn1d/</li>
+<li>Teammate A: src/models/plugins/tcn/</li>
+<li>Teammate B: src/models/plugins/snn/</li>
+</ul>
+<p style="font-size:33px;line-height:1.5;color:#2B2B2B">Need something the rules don’t allow? Tell me and we change the shared rules for everyone, not just one model.</p>
+</div>
+</div>
+<p style="position:absolute;left:128px;bottom:56px;width:1664px;font-size:24px;color:#8A8A8A">ECE 425/525 · Federated HAR</p>
+<aside>Key message: don't edit the website, data pipeline, FL engine, metrics or missing-sensor code to make your model work. If each person patches shared code, the comparison stops being fair. An automated test drops a dummy model into a plug-in folder and trains it centrally and federatedly with no other changes.</aside>
+</section>

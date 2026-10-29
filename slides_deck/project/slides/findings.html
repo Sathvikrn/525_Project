@@ -1,0 +1,12 @@
+<section id="findings" style="background:#FAFAF8;color:#2B2B2B;font-family:'IBM Plex Sans', Arial, sans-serif;padding:96px 128px 140px;display:flex;flex-direction:column;gap:40px">
+<h2 style="font-size:56px;font-weight:600;line-height:1.15;color:#1A1A1A">What we’ve learned so far</h2>
+<ol style="font-size:36px;line-height:1.6;color:#2B2B2B">
+<li><b>A watch alone works well.</b> 0.87 Macro-F1 on 7 activities for people the model never saw, consistent across 3 seeds (± 0.01).</li>
+<li><b>The gyroscope matters more than the accelerometer.</b> Without it F1 falls to 0.37; without the accelerometer to 0.59.</li>
+<li><b>Stairs is the hardest activity</b> (F1 0.78), mostly mistaken for walking; sitting vs standing is the next confusion.</li>
+<li><b>One test person is much harder:</b> subject 20 has the lowest F1 in every seed (0.65–0.70).</li>
+</ol>
+<p style="font-size:33px;line-height:1.45;color:#555555">Open question for the team: do 1D CNN, TCN and SNN show the same pattern?</p>
+<p style="position:absolute;left:128px;bottom:56px;width:1664px;font-size:24px;color:#8A8A8A">ECE 425/525 · Federated HAR · preliminary</p>
+<aside>Finding 2 comes from zeroing a sensor in a model that was trained with both; a model trained on one sensor only would do better. That is expected and worth stating. Most frequent confusions summed over seeds: stairs as walking 103 windows, stairs as kicking 82, sitting as standing 64, standing as kicking 58.</aside>
+</section>

@@ -1,0 +1,16 @@
+<section id="cnnlstm" style="background:#FAFAF8;color:#2B2B2B;font-family:'IBM Plex Sans', Arial, sans-serif;padding:96px 128px 140px;display:flex;flex-direction:row;gap:56px">
+<div style="flex:1;display:flex;flex-direction:column;gap:28px">
+<h2 style="font-size:56px;font-weight:600;line-height:1.15;color:#1A1A1A">My model: CNN-LSTM</h2>
+<ul style="font-size:28px;line-height:1.55;color:#2B2B2B">
+<li>Input [batch, 100, 6]</li>
+<li>Conv1D 6→64, then 64→128 (kernel 5, BatchNorm, ReLU)</li>
+<li>Dropout 0.3</li>
+<li>LSTM, 128 hidden units, 1 layer</li>
+<li>Last hidden state → Dropout 0.3 → Linear 128→7</li>
+</ul>
+<p style="font-size:28px;line-height:1.45;color:#555555">176,455 parameters · 0.7 MB file · about 1.6 ms per window on a laptop CPU</p>
+</div>
+<img src="/_blob/07f6bd23eb87ef76d0500a88cb45cb79" alt="Source code of the CNN-LSTM plug-in, __init__ and forward" style="width:920px;height:738px;object-fit:contain;border-radius:8px">
+<p style="position:absolute;left:128px;bottom:56px;width:1664px;font-size:24px;color:#8A8A8A">ECE 425/525 · Federated HAR · src/models/plugins/cnn_lstm/plugin.py</p>
+<aside>The same code works for any number of input channels and classes: it reads them from the shared constants. Every size can be changed from the command line with --hp, for example --hp lstm_hidden=64.</aside>
+</section>

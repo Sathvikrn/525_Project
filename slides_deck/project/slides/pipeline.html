@@ -1,0 +1,19 @@
+<section id="pipeline" style="background:#FAFAF8;color:#2B2B2B;font-family:'IBM Plex Sans', Arial, sans-serif;padding:96px 128px 140px;display:flex;flex-direction:row;gap:56px">
+<div style="flex:1;display:flex;flex-direction:column;gap:32px">
+<h2 style="font-size:56px;font-weight:600;line-height:1.15;color:#1A1A1A">How the pieces fit together</h2>
+<ol style="font-size:36px;line-height:1.6;color:#2B2B2B">
+<li>Download and check the SIDDHA data</li>
+<li>Keep the watch and 7 activities, cut 5-second windows</li>
+<li>Split by person: 35 / 8 / 8</li>
+<li>Normalise, then zero any missing sensor</li>
+<li><b>Model plug-in</b> (the only part each of us writes)</li>
+<li>Train, test on 3 sensor situations, save results</li>
+<li>The website reads the saved results</li>
+</ol>
+</div>
+<div style="display:flex;flex-direction:column;justify-content:center">
+<img src="/_blob/eae95f3ceaf01456a4e0f8dab6de4bd9" alt="Overview page of the dashboard: research question, key numbers and dataset summary" style="width:840px;height:530px;object-fit:contain;border:1px solid #DADCE0;border-radius:8px;background:#FFFFFF">
+</div>
+<p style="position:absolute;left:128px;bottom:56px;width:1664px;font-size:24px;color:#8A8A8A">ECE 425/525 · Federated HAR · Overview page</p>
+<aside>Training happens offline from the command line. The website never trains anything; it only loads checkpoints and cached results, which is why it stays fast. Step 5 is the only part that changes between architectures.</aside>
+</section>

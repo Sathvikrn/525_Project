@@ -1,0 +1,14 @@
+<section id="preprocess" style="background:#FAFAF8;color:#2B2B2B;font-family:'IBM Plex Sans', Arial, sans-serif;padding:96px 128px 140px;display:flex;flex-direction:column;gap:40px">
+<h2 style="font-size:56px;font-weight:600;line-height:1.15;color:#1A1A1A">Preprocessing (shared, nobody changes this)</h2>
+<table style="font-size:33px;color:#2B2B2B">
+<tr><th style="width:18%">Step</th><th style="width:46%">What happens</th><th style="width:36%">What we found</th></tr>
+<tr><td>Audit</td><td>Check timing, gaps, duplicates, missing data</td><td>Exactly 20 Hz, no gaps, no missing values</td></tr>
+<tr><td>Select</td><td>Watch only, 7 activities</td><td>351 of 357 person/activity recordings exist</td></tr>
+<tr><td>Window</td><td>5 s pieces (100 samples), no overlap</td><td>12,294 windows, each 100 × 6</td></tr>
+<tr><td>Split</td><td>By person: 35 / 8 / 8</td><td>All 7 activities in every part</td></tr>
+<tr><td>Normalise</td><td>Mean/std per channel, training people only</td><td>Same numbers for every model</td></tr>
+</table>
+<p style="font-size:33px;line-height:1.45;color:#555555">A window never mixes two people, two activities or a time gap. Classes are balanced (1,680–1,788 windows each), so plain cross-entropy is fine.</p>
+<p style="position:absolute;left:128px;bottom:56px;width:1664px;font-size:24px;color:#8A8A8A">ECE 425/525 · Federated HAR · python scripts/preprocess.py --download</p>
+<aside>One command does all of this in about 15 seconds. The 6 missing recordings: subject 16 jogging, 37 stairs, 40 stairs, 40 standing, 42 stairs, 49 kicking (no watch data in the dataset). Reports are in artifacts/audit.</aside>
+</section>

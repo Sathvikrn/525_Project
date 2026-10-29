@@ -1,0 +1,22 @@
+# Shared experiment defaults. Precedence: this file < plug-in DEFAULT_TRAINING < CLI flags.
+seed: 42
+device: auto            # auto | cpu | cuda
+threads: 0              # torch CPU threads (0 = torch default)
+
+training:
+  optimizer: adam
+  lr: 0.001
+  weight_decay: 0.0
+  batch_size: 64
+  max_epochs: 50        # centralized
+  patience: 8           # centralized early stopping on validation Macro-F1
+  class_weighted: false
+  modality_dropout: 0.0 # > 0 creates a separate "robust" variant (not part of the fair comparison)
+  grad_clip: 5.0
+
+federated:
+  rounds: 30
+  local_epochs: 2
+  mu: 0.01              # FedProx only
+  client_fraction: 1.0
+  patience_rounds: 0    # 0 = always run all rounds

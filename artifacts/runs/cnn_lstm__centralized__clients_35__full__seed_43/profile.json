@@ -1,0 +1,7 @@
+{
+  "n_parameters": 176455,
+  "checkpoint_bytes": 714613,
+  "train_seconds": 315.7135619999608,
+  "latency_ms_batch1_median": 1.4414000324904919,
+  "throughput_windows_per_s_batch256": 3595.9483786590495
+}

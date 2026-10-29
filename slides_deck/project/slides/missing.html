@@ -1,0 +1,17 @@
+<section id="missing" style="background:#FAFAF8;color:#2B2B2B;font-family:'IBM Plex Sans', Arial, sans-serif;padding:96px 128px 140px;display:flex;flex-direction:column;gap:28px">
+<h2 style="font-size:56px;font-weight:600;line-height:1.15;color:#1A1A1A">A missing sensor = its 3 channels set to zero</h2>
+<p style="font-size:31px;line-height:1.45;color:#555555">Normalise first, then zero. The shape stays [100 × 6] for every model. Here the gyroscope is switched off.</p>
+<div style="display:flex;gap:32px">
+<div style="flex:1;display:flex;flex-direction:column;gap:12px">
+<img src="/_blob/069e1662762918c58032de99d2e7f67a" alt="Original watch accelerometer and gyroscope signal for one walking window" style="width:816px;height:320px;object-fit:contain;border:1px solid #DADCE0;border-radius:8px;background:#FFFFFF">
+<p style="font-size:28px;color:#555555">Original signal, as recorded</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:12px">
+<img src="/_blob/047ce1aac696e2bb626cc86f63461830" alt="Model input with the gyroscope channels zeroed" style="width:816px;height:320px;object-fit:contain;border:1px solid #DADCE0;border-radius:8px;background:#FFFFFF">
+<p style="font-size:28px;color:#555555">What the model gets with the gyroscope off: flat at zero</p>
+</div>
+</div>
+<p style="font-size:31px;line-height:1.45;color:#2B2B2B">3 test situations: <b>both sensors</b> · <b>accelerometer missing</b> (gyro only) · <b>gyroscope missing</b> (accel only)</p>
+<p style="position:absolute;left:128px;bottom:56px;width:1664px;font-size:24px;color:#8A8A8A">ECE 425/525 · Federated HAR · src/data/missing.py · Sensor Explorer page</p>
+<aside>Models never remove sensors themselves; the shared engine does it, so every architecture is tested the same way. F1 drop = F1 with both sensors minus F1 in the situation; retention = the ratio.</aside>
+</section>

@@ -1,0 +1,21 @@
+# data: downloaded / rebuilt by `python scripts/preprocess.py --download`
+data/raw/
+data/processed/
+
+# generated or local-only outputs
+artifacts/smoke/
+artifacts/dev_runs/
+artifacts/results/
+artifacts/archive_18class_12ch/
+docs/screenshots/archive_18class/
+slides_deck/_preview/
+logs/
+
+# environments, caches, editor/tool settings
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.claude/
+*.tmp

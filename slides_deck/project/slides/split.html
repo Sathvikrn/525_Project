@@ -1,0 +1,12 @@
+<section id="split" style="background:#FAFAF8;color:#2B2B2B;font-family:'IBM Plex Sans', Arial, sans-serif;padding:96px 128px 140px;display:flex;flex-direction:column;gap:40px">
+<h2 style="font-size:56px;font-weight:600;line-height:1.15;color:#1A1A1A">70 / 15 / 15 split by person</h2>
+<table style="font-size:33px;color:#2B2B2B">
+<tr><th style="width:20%">Part</th><th style="width:56%">Subject IDs</th><th style="width:24%">Windows</th></tr>
+<tr><td>Train (35)</td><td>0 1 2 3 6 7 9 10 11 13 14 15 16 17 18 19 21 23 24 25 29 34 35 36 37 38 39 40 41 42 43 44 45 48 49</td><td>7,177 used for training</td></tr>
+<tr><td>Validation (8)</td><td>4 5 8 26 28 31 33 50</td><td>1,962 · picks the best epoch</td></tr>
+<tr><td>Test (8)</td><td>12 20 22 27 30 32 46 47</td><td>1,960 · final numbers only</td></tr>
+</table>
+<p style="font-size:33px;line-height:1.45;color:#555555">Saved in configs/subject_split.json. The test people are never seen in training. A test fails automatically if anyone appears in two parts.</p>
+<p style="position:absolute;left:128px;bottom:56px;width:1664px;font-size:24px;color:#8A8A8A">ECE 425/525 · Federated HAR · configs/subject_split.json</p>
+<aside>The 35 training people have 8,372 windows in total; 956 of them (the last 10% of each recording, after a one-window gap) are held back for per-client checks in federated learning, so centralized training uses 7,177. Splitting by person rather than by random window is what makes the results honest.</aside>
+</section>

@@ -1,0 +1,14 @@
+<section id="lstm" style="background:#FAFAF8;color:#2B2B2B;font-family:'IBM Plex Sans', Arial, sans-serif;padding:96px 128px 140px;display:flex;flex-direction:column;gap:32px">
+<h2 style="font-size:56px;font-weight:600;line-height:1.15;color:#1A1A1A">What happens to one window inside the CNN-LSTM</h2>
+<table style="font-size:28px;color:#2B2B2B">
+<tr><th style="width:22%">Step</th><th style="width:18%">Shape</th><th style="width:60%">What it does, in plain words</th></tr>
+<tr><td>Input</td><td>100 × 6</td><td>5 seconds, 6 watch readings at each of 100 time steps</td></tr>
+<tr><td>Conv1D + Conv1D</td><td>100 × 128</td><td>Slides small filters along time. Each step now has 128 numbers describing the motion around it (about 0.45 s: a swing, a twist, an impact)</td></tr>
+<tr><td>LSTM</td><td>100 steps → 128</td><td>Reads the 100 steps in order and keeps a 128-number memory, updated at every step. It captures rhythm and order, e.g. stride–stride–stride vs. bounce–bounce</td></tr>
+<tr><td>Final memory</td><td>128</td><td>The memory after step 100 summarises the whole window (the “embedding”)</td></tr>
+<tr><td>Linear</td><td>7</td><td>One score per activity; the highest score is the prediction</td></tr>
+</table>
+<p style="font-size:28px;line-height:1.45;color:#555555">Why both: convolutions are good at short local patterns, the LSTM at how they unfold over time. Dropout 0.3 randomly hides 30% of features during training so the model doesn’t memorise individual people.</p>
+<p style="position:absolute;left:128px;bottom:56px;width:1664px;font-size:24px;color:#8A8A8A">ECE 425/525 · Federated HAR · src/models/plugins/cnn_lstm/plugin.py</p>
+<aside>Where the 176,455 parameters are: first convolution 1,984; first BatchNorm 128; second convolution 41,088; second BatchNorm 256; LSTM 132,096 (most of the model); final linear layer 903. Two convolutions with kernel 5 each see 9 samples, about 0.45 seconds. BatchNorm keeps numbers in a stable range so training is faster and steadier. The LSTM has 4 internal gates (input, forget, cell, output) that decide what to keep or forget at each step.</aside>
+</section>

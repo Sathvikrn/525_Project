@@ -1,0 +1,118 @@
+{
+  "protocol": {
+    "device": "watch",
+    "channels": [
+      "watch_acc_x",
+      "watch_acc_y",
+      "watch_acc_z",
+      "watch_gyro_x",
+      "watch_gyro_y",
+      "watch_gyro_z"
+    ],
+    "activities": {
+      "A": "Walking",
+      "B": "Jogging",
+      "C": "Stairs",
+      "D": "Sitting",
+      "E": "Standing",
+      "M": "Kicking (Soccer)",
+      "P": "Dribbling (Basketball)"
+    }
+  },
+  "rules": [
+    "R1  Only the smartwatch recording is used (accelerometer + gyroscope, 6 channels) and only the",
+    "R2  Duplicate ticks inside one (subject, activity) recording keep the first sample.",
+    "R3  The recording is split into contiguous segments wherever consecutive ticks differ by more",
+    "R4  Each segment is cut into non-overlapping 100-sample (5 s) windows from its start; the",
+    "R5  Subject-activity pairs without watch data produce no windows."
+  ],
+  "method": "watch recording only; ticks = round(t/0.05); no interpolation; non-overlapping 100-sample windows",
+  "duplicate_ticks_dropped": 0,
+  "segment_breaks": 0,
+  "tail_samples_dropped": 32878,
+  "pairs_without_watch_data": 6,
+  "recordings_used": 351,
+  "samples_per_recording": {
+    "min": 3591,
+    "max": 3601
+  },
+  "windows_per_recording": {
+    "35": 342,
+    "36": 9
+  },
+  "n_windows": 12294,
+  "array_shape": [
+    12294,
+    100,
+    6
+  ],
+  "array_dtype": "float32",
+  "array_bytes": 29505600,
+  "windows_per_activity": {
+    "Walking": 1788,
+    "Jogging": 1751,
+    "Stairs": 1680,
+    "Sitting": 1786,
+    "Standing": 1750,
+    "Kicking (Soccer)": 1753,
+    "Dribbling (Basketball)": 1786
+  },
+  "windows_per_subject": {
+    "0": 245,
+    "1": 246,
+    "2": 245,
+    "3": 247,
+    "4": 245,
+    "5": 247,
+    "6": 245,
+    "7": 247,
+    "8": 245,
+    "9": 246,
+    "10": 245,
+    "11": 245,
+    "12": 245,
+    "13": 246,
+    "14": 245,
+    "15": 245,
+    "16": 210,
+    "17": 245,
+    "18": 245,
+    "19": 245,
+    "20": 245,
+    "21": 245,
+    "22": 245,
+    "23": 245,
+    "24": 245,
+    "25": 245,
+    "26": 245,
+    "27": 245,
+    "28": 245,
+    "29": 245,
+    "30": 245,
+    "31": 245,
+    "32": 245,
+    "33": 245,
+    "34": 245,
+    "35": 245,
+    "36": 245,
+    "37": 210,
+    "38": 245,
+    "39": 245,
+    "40": 175,
+    "41": 245,
+    "42": 210,
+    "43": 245,
+    "44": 245,
+    "45": 245,
+    "46": 245,
+    "47": 245,
+    "48": 245,
+    "49": 210,
+    "50": 245
+  },
+  "storage": {
+    "X": "data/processed/windows_X.npy (float32, np.load mmap_mode='r')",
+    "y": "data/processed/windows_y.npy (int64)",
+    "meta": "data/processed/windows_meta.parquet"
+  }
+}

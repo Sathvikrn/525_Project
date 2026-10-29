@@ -1,0 +1,23 @@
+<section id="training" style="background:#FAFAF8;color:#2B2B2B;font-family:'IBM Plex Sans', Arial, sans-serif;padding:96px 128px 140px;display:flex;flex-direction:column;gap:36px">
+<h2 style="font-size:56px;font-weight:600;line-height:1.15;color:#1A1A1A">Training settings (configs/default.yaml)</h2>
+<div style="display:flex;gap:64px">
+<div style="flex:1;display:flex;flex-direction:column">
+<table style="font-size:30px;color:#2B2B2B">
+<tr><th style="width:42%">Setting</th><th style="width:58%">Value</th></tr>
+<tr><td>Method</td><td>Centralized (all training windows together)</td></tr>
+<tr><td>Optimiser</td><td>Adam, learning rate 0.001</td></tr>
+<tr><td>Batch size</td><td>64</td></tr>
+<tr><td>Loss</td><td>Cross-entropy</td></tr>
+<tr><td>Epochs</td><td>up to 50; stop after 8 with no gain</td></tr>
+<tr><td>Seeds</td><td>42, 43, 44</td></tr>
+</table>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:20px">
+<p style="font-size:30px;line-height:1.5;color:#2B2B2B"><b>What actually happened:</b> stopped at epochs 26, 28, 35; best epochs 18, 20, 27. About 5 minutes per seed on a laptop CPU.</p>
+<p style="font-size:30px;line-height:1.5;color:#2B2B2B"><b>Main metric:</b> Macro-F1 (every activity counts equally), plus accuracy, per-class F1 and the confusion matrix.</p>
+<p style="font-size:30px;line-height:1.5;color:#2B2B2B">The best epoch is picked on validation; the test set is never used to choose anything.</p>
+</div>
+</div>
+<p style="position:absolute;left:128px;bottom:56px;width:1664px;font-size:24px;color:#8A8A8A">ECE 425/525 · Federated HAR · src/training/trainer.py</p>
+<aside>A plug-in can set its own DEFAULT_TRAINING, for example a different learning rate for the SNN, and command-line flags override everything. Model-specific optimiser settings are allowed when justified; the data and evaluation must stay identical.</aside>
+</section>

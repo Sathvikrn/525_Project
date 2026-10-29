@@ -1,0 +1,21 @@
+{
+  "v": 4,
+  "createdOnFiles": {"v": 1, "at": "2026-10-28T17:20:00Z"},
+  "lists": "css",
+  "title": "Smartwatch HAR: Prelim Walkthrough",
+  "cover": "cover",
+  "order": ["cover", "goal", "pipeline", "dataset", "preprocess", "split", "missing", "cnnlstm", "lstm", "training", "measure", "winf", "wrob", "wcmp", "wrep", "wmiss", "codemap", "ownership", "contract", "steps", "snn", "results", "findings", "status"],
+  "sections": {
+    "s1": {"description": "What the project is and why the comparison must be fair", "start": "cover"},
+    "s2": {"description": "Data: watch-only protocol, preprocessing, split and missing sensors", "start": "dataset"},
+    "s3": {"description": "The CNN-LSTM and how it is trained and measured", "start": "cnnlstm"},
+    "s4": {"description": "The website, page by page", "start": "winf"},
+    "s5": {"description": "The code and how teammates plug in their models", "start": "codemap"},
+    "s6": {"description": "Preliminary results and status", "start": "results"}
+  },
+  "faces": {
+    "ibm-plex-sans": {"family": "IBM Plex Sans", "href": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"},
+    "jetbrains-mono": {"family": "JetBrains Mono", "href": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"}
+  },
+  "designSystems": []
+}

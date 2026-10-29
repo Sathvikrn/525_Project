@@ -1,0 +1,17 @@
+<section id="contract" style="background:#FAFAF8;color:#2B2B2B;font-family:'IBM Plex Sans', Arial, sans-serif;padding:96px 128px 140px;display:flex;flex-direction:row;gap:56px">
+<div style="flex:1;display:flex;flex-direction:column;gap:24px">
+<h2 style="font-size:56px;font-weight:600;line-height:1.15;color:#1A1A1A">Adding your model: start from the template</h2>
+<ol style="font-size:27px;line-height:1.55;color:#2B2B2B">
+<li>Copy plugins/_template → plugins/tcn (or cnn1d, snn)</li>
+<li>Set MODEL_ID, DISPLAY_NAME, DEFAULT_HPARAMS</li>
+<li>Build layers in __init__; forward takes [B,100,6] and returns 7 raw scores (no softmax)</li>
+<li>Run python scripts/check_plugins.py and pytest</li>
+<li>Train with the same commands, --model tcn</li>
+<li>Restart the website: the model shows up on every page</li>
+</ol>
+<p style="font-size:26px;line-height:1.45;color:#555555">Optional: extract_embedding, compute_loss, visualization_payload.</p>
+</div>
+<img src="/_blob/690c47553678f3e3b8faecfe3be256a3" alt="Source code of the plug-in template file" style="width:860px;height:844px;object-fit:contain;border-radius:8px">
+<p style="position:absolute;left:128px;bottom:56px;width:1664px;font-size:24px;color:#8A8A8A">ECE 425/525 · Federated HAR · src/models/plugins/_template/plugin.py</p>
+<aside>The template file also has numbered comments explaining each step. When the app starts, it imports every plugins/name/plugin.py, finds the class with a MODEL_ID, and checks that zeros of shape [2,100,6] give an output of shape [2,7]. A broken plug-in is listed as broken on the Plug-in Status page; nothing else crashes.</aside>
+</section>

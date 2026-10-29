@@ -1,0 +1,407 @@
+{
+  "source_rows": 6523260,
+  "columns": [
+    "acc_x",
+    "acc_y",
+    "acc_z",
+    "activity",
+    "device",
+    "gyro_x",
+    "gyro_y",
+    "gyro_z",
+    "timestamp",
+    "subject"
+  ],
+  "devices": [
+    "phone",
+    "watch"
+  ],
+  "n_subjects": 51,
+  "subject_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50
+  ],
+  "n_activities": 18,
+  "activities": {
+    "A": "Walking",
+    "B": "Jogging",
+    "C": "Stairs",
+    "D": "Sitting",
+    "E": "Standing",
+    "F": "Typing",
+    "G": "Brushing Teeth",
+    "H": "Eating Soup",
+    "I": "Eating Chips",
+    "J": "Eating Pasta",
+    "K": "Drinking from Cup",
+    "L": "Eating Sandwich",
+    "M": "Kicking (Soccer)",
+    "O": "Playing Catch (Tennis)",
+    "P": "Dribbling (Basketball)",
+    "Q": "Writing",
+    "R": "Clapping",
+    "S": "Folding Clothes"
+  },
+  "unknown_activity_codes": [],
+  "n_recordings_subject_activity_device": 1814,
+  "rows_by_device": {
+    "phone": 3265049,
+    "watch": 3258211
+  },
+  "phone_coverage_subject_activity_pairs": 908,
+  "watch_coverage_subject_activity_pairs": 906,
+  "paired_subject_activity_pairs": 900,
+  "possible_subject_activity_pairs": 918,
+  "non_paired_subject_activity_pairs": [
+    {
+      "subject": 7,
+      "activity": "J",
+      "activity_name": "Eating Pasta",
+      "status": "watch_only"
+    },
+    {
+      "subject": 9,
+      "activity": "B",
+      "activity_name": "Jogging",
+      "status": "watch_only"
+    },
+    {
+      "subject": 16,
+      "activity": "B",
+      "activity_name": "Jogging",
+      "status": "missing"
+    },
+    {
+      "subject": 16,
+      "activity": "F",
+      "activity_name": "Typing",
+      "status": "watch_only"
+    },
+    {
+      "subject": 18,
+      "activity": "O",
+      "activity_name": "Playing Catch (Tennis)",
+      "status": "missing"
+    },
+    {
+      "subject": 37,
+      "activity": "C",
+      "activity_name": "Stairs",
+      "status": "phone_only"
+    },
+    {
+      "subject": 37,
+      "activity": "J",
+      "activity_name": "Eating Pasta",
+      "status": "phone_only"
+    },
+    {
+      "subject": 38,
+      "activity": "H",
+      "activity_name": "Eating Soup",
+      "status": "phone_only"
+    },
+    {
+      "subject": 38,
+      "activity": "O",
+      "activity_name": "Playing Catch (Tennis)",
+      "status": "phone_only"
+    },
+    {
+      "subject": 39,
+      "activity": "L",
+      "activity_name": "Eating Sandwich",
+      "status": "phone_only"
+    },
+    {
+      "subject": 40,
+      "activity": "C",
+      "activity_name": "Stairs",
+      "status": "phone_only"
+    },
+    {
+      "subject": 40,
+      "activity": "E",
+      "activity_name": "Standing",
+      "status": "phone_only"
+    },
+    {
+      "subject": 41,
+      "activity": "Q",
+      "activity_name": "Writing",
+      "status": "watch_only"
+    },
+    {
+      "subject": 42,
+      "activity": "C",
+      "activity_name": "Stairs",
+      "status": "missing"
+    },
+    {
+      "subject": 42,
+      "activity": "F",
+      "activity_name": "Typing",
+      "status": "missing"
+    },
+    {
+      "subject": 43,
+      "activity": "I",
+      "activity_name": "Eating Chips",
+      "status": "watch_only"
+    },
+    {
+      "subject": 44,
+      "activity": "L",
+      "activity_name": "Eating Sandwich",
+      "status": "watch_only"
+    },
+    {
+      "subject": 49,
+      "activity": "M",
+      "activity_name": "Kicking (Soccer)",
+      "status": "phone_only"
+    }
+  ],
+  "subjects_with_full_paired_coverage": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    17,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    45,
+    46,
+    47,
+    48,
+    50
+  ],
+  "timestamp_range_s": [
+    0.0,
+    180.0
+  ],
+  "recording_duration_s": {
+    "min": 179.55,
+    "median": 179.8,
+    "max": 180.05
+  },
+  "effective_sampling_interval_s": {
+    "median": 0.04999999999999716,
+    "min": 0.04999999999998295,
+    "max": 0.05000000000001137
+  },
+  "effective_sampling_hz": 20.000000000001137,
+  "max_deviation_from_20hz_grid_s": 2.842170943040401e-14,
+  "total_duplicate_timestamps": 0,
+  "total_discontinuities": 0,
+  "recordings_not_monotonic_in_file_order": 0,
+  "total_nan_values": 0,
+  "paired_duration_s": {
+    "total": 161774.65,
+    "median_per_pair": 179.75
+  },
+  "class_imbalance": {
+    "max_windows_per_class_max": 1787,
+    "max_windows_per_class_min": 1680,
+    "ratio_max_over_min": 1.0636904761904762
+  },
+  "channel_stats_raw_units": {
+    "phone": {
+      "acc_x": {
+        "mean": -0.004044288769364357,
+        "std": 0.8174039125442505,
+        "min": -25.096311569213867,
+        "max": 23.873184204101562
+      },
+      "acc_y": {
+        "mean": -0.005414336454123259,
+        "std": 0.9105672240257263,
+        "min": -25.54640007019043,
+        "max": 25.447307586669922
+      },
+      "acc_z": {
+        "mean": -0.0010749103967100382,
+        "std": 0.6502881050109863,
+        "min": -35.07701110839844,
+        "max": 15.085197448730469
+      },
+      "gyro_x": {
+        "mean": 0.2224937379360199,
+        "std": 5.73138952255249,
+        "min": -56.87428665161133,
+        "max": 69.20848846435547
+      },
+      "gyro_y": {
+        "mean": -1.7460401058197021,
+        "std": 6.766714096069336,
+        "min": -74.94073486328125,
+        "max": 62.372352600097656
+      },
+      "gyro_z": {
+        "mean": 0.6078033447265625,
+        "std": 5.031546592712402,
+        "min": -40.86187744140625,
+        "max": 48.45061111450195
+      }
+    },
+    "watch": {
+      "acc_x": {
+        "mean": -0.026989653706550598,
+        "std": 1.5323301553726196,
+        "min": -31.76064109802246,
+        "max": 33.44515609741211
+      },
+      "acc_y": {
+        "mean": -0.028269415721297264,
+        "std": 1.4643497467041016,
+        "min": -32.46167755126953,
+        "max": 33.705604553222656
+      },
+      "acc_z": {
+        "mean": 0.016003191471099854,
+        "std": 1.4086881875991821,
+        "min": -27.313232421875,
+        "max": 16.630565643310547
+      },
+      "gyro_x": {
+        "mean": 0.5237359404563904,
+        "std": 6.987980842590332,
+        "min": -40.084537506103516,
+        "max": 42.28824234008789
+      },
+      "gyro_y": {
+        "mean": -4.331439971923828,
+        "std": 5.1943583488464355,
+        "min": -68.9114761352539,
+        "max": 37.52845764160156
+      },
+      "gyro_z": {
+        "mean": 2.0452022552490234,
+        "std": 5.110520362854004,
+        "min": -60.42799377441406,
+        "max": 56.89862823486328
+      }
+    }
+  },
+  "protocol": {
+    "device": "watch",
+    "activities": {
+      "A": "Walking",
+      "B": "Jogging",
+      "C": "Stairs",
+      "D": "Sitting",
+      "E": "Standing",
+      "M": "Kicking (Soccer)",
+      "P": "Dribbling (Basketball)"
+    },
+    "subject_activity_pairs_with_device": 351,
+    "possible_pairs": 357,
+    "missing_pairs": [
+      {
+        "subject": 16,
+        "activity": "B",
+        "activity_name": "Jogging"
+      },
+      {
+        "subject": 37,
+        "activity": "C",
+        "activity_name": "Stairs"
+      },
+      {
+        "subject": 40,
+        "activity": "C",
+        "activity_name": "Stairs"
+      },
+      {
+        "subject": 40,
+        "activity": "E",
+        "activity_name": "Standing"
+      },
+      {
+        "subject": 42,
+        "activity": "C",
+        "activity_name": "Stairs"
+      },
+      {
+        "subject": 49,
+        "activity": "M",
+        "activity_name": "Kicking (Soccer)"
+      }
+    ]
+  }
+}

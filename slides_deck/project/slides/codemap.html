@@ -1,0 +1,17 @@
+<section id="codemap" style="background:#FAFAF8;color:#2B2B2B;font-family:'IBM Plex Sans', Arial, sans-serif;padding:96px 128px 140px;display:flex;flex-direction:column;gap:36px">
+<h2 style="font-size:56px;font-weight:600;line-height:1.15;color:#1A1A1A">Where the code lives</h2>
+<table style="font-size:31px;color:#2B2B2B">
+<tr><th style="width:38%">Folder / file</th><th style="width:62%">What it does</th></tr>
+<tr><td>src/constants.py</td><td>The protocol: watch only, 6 channels, 7 labels, dataset version</td></tr>
+<tr><td>src/data/</td><td>Download, audit, windows, split, normalise, sensor masks</td></tr>
+<tr><td>src/models/base.py, registry.py</td><td>The plug-in rules and automatic discovery</td></tr>
+<tr><td>src/models/plugins/</td><td>cnn_lstm (done), _template, empty slots cnn1d, tcn, snn</td></tr>
+<tr><td>src/training/, src/federated/</td><td>Centralized trainer (+ FedAvg, FedProx for later)</td></tr>
+<tr><td>src/evaluation/, src/experiments/</td><td>Metrics, robustness, run names, saving results</td></tr>
+<tr><td>dashboard/, app.py</td><td>The 8 website pages</td></tr>
+<tr><td>train_*.py, scripts/, tests/</td><td>Command-line tools and 41 automated tests</td></tr>
+</table>
+<p style="font-size:31px;line-height:1.45;color:#555555">Each run is saved as artifacts/runs/&lt;model&gt;__&lt;method&gt;__clients_&lt;N&gt;__&lt;full|mixed&gt;__seed_&lt;S&gt;/</p>
+<p style="position:absolute;left:128px;bottom:56px;width:1664px;font-size:24px;color:#8A8A8A">ECE 425/525 · Federated HAR · project folder ece525_fedhar</p>
+<aside>Inside each run folder: config.json, checkpoint.pt, training_history.csv, metrics.json, robustness.json, client_assignment.json and profile.json. The website finds runs by scanning that folder.</aside>
+</section>
