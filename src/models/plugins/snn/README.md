@@ -1,16 +1,27 @@
-# Slot: `snn` — SNN (Spiking Neural Network) (Teammate B)
+# Slot: `snn` — Spiking Neural Network (installed)
 
-This folder is a reserved plug-in slot. It is shown as **Not installed** until it contains a
-`plugin.py` defining a `HARModelPlugin` subclass with `MODEL_ID = "snn"`.
+`plugin.py` defines `SNN` (`MODEL_ID = "snn"`): Linear + snnTorch `Leaky` LIF layers, hidden sizes
+`[512, 256, 128]`, logits = output spike counts over the 100-step window.
 
-Start from `src/models/plugins/_template/plugin.py` (copy it here and follow the numbered
-comments). Contract: `forward(x[B,100,6]) -> logits[B,7]`. Restart the app afterwards.
+**Data flow:** the plug-in receives the same normalised, sensor-masked continuous window `[B,100,6]` as every other
+model and rate-codes it internally (per-step Bernoulli, `p = clip((x + clip) / (2*clip), 0, 1)`, `clip = 3`). SIDDHA's
+pre-generated `spike_pr` files are not used. In eval mode the Bernoulli draws use a fixed seed.
 
-SNN notes: keep spike encoding *inside* the plug-in (the shared input is the same normalised,
-masked continuous window as every other model). Override `compute_loss` for spike-rate
-regularisers and `visualization_payload` for spike rasters / membrane potentials. If you use
-SIDDHA's pre-generated spike datasets instead, document it: that changes preprocessing and
-makes the architecture comparison less controlled.
+Extras: `extract_embedding` (last hidden layer firing rate), `visualization_payload` (input/hidden/output spike rasters,
+output membrane potential, firing rate per layer). Default lr 3e-3.
 
-**Step-by-step guide (setup, git, testing, training, uploading): [TEAMMATES.md](../../../../TEAMMATES.md).**
-Train the prelim protocol with `python scripts/run_prelim.py --model snn`.
+Train: `python scripts/run_prelim.py --model snn` (3 seeds; ~45 s/epoch on CPU, so this is slow).
+
+## Optional: watch + phone input (12 channels)
+
+Separate from the watch-only protocol (nothing in `artifacts/runs/` or the dashboard changes):
+
+```
+python scripts/preprocess_watch_phone.py        # data/processed_watch_phone/ (12,255 windows [100 x 12]) + normalisation
+python train_watch_phone.py --model snn --sensors watch_phone --device cuda --batch-size 128 --optimizer adamw --weight-decay 0.05
+```
+
+`--sensors watch | phone | watch_phone` slices columns of the same windows, so the three are directly comparable.
+Same subject split and train-only normalisation as the watch-only protocol; a sample is kept only when watch and phone
+both have it at the same 20 Hz tick. Results go to `artifacts/runs_watch_phone/<run_id>/` (robustness covers the watch,
+phone and each accelerometer/gyroscope missing scenario).
