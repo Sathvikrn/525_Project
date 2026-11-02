@@ -1,7 +1,7 @@
 """CNN-LSTM for wearable HAR.
 
-[B,100,12] -> transpose -> Conv1d blocks (Conv-BN-ReLU) -> Dropout -> transpose -> LSTM
--> final hidden state (embedding) -> Dropout -> Linear -> logits [B,18]
+[B,100,6] -> transpose -> Conv1d blocks (Conv-BN-ReLU) -> Dropout -> transpose -> LSTM
+-> final hidden state (embedding) -> Dropout -> Linear -> logits [B,7]
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ class CNNLSTM(HARModelPlugin):
     MODEL_ID = "cnn_lstm"
     DISPLAY_NAME = "CNN-LSTM"
     DESCRIPTION = "Two Conv1D-BN-ReLU blocks extract local motion features; an LSTM models their temporal evolution."
-    AUTHOR = "Team member 1"
+    AUTHOR = "Sathvik Nookala"
     DEFAULT_HPARAMS = {
         "conv_channels": [64, 128],
         "kernel_size": 5,

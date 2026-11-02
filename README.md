@@ -3,7 +3,8 @@
 ECE 425/525 Deep Learning Interactive Toolkit. A shared, model-agnostic pipeline that compares
 deep-learning architectures (CNN-LSTM, 1D CNN, TCN, SNN) for human activity recognition on the
 **real SIDDHA** dataset under **identical** data, subject split, normalisation, missing-sensor definitions
-and metrics, plus a Streamlit dashboard that only reads cached, offline-trained results.
+and metrics, plus a Streamlit dashboard: models are trained offline, then the Inference page runs them live and the
+other pages read saved results.
 
 **Current protocol (preliminary submission): smartwatch only (accelerometer + gyroscope, 6 channels),
 7 activities, centralized training.** The federated-learning engine (FedAvg / FedProx) is implemented and
