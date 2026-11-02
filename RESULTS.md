@@ -1,7 +1,19 @@
-# Preliminary results: CNN-LSTM, smartwatch only, 7 activities
+# Preliminary results: smartwatch only, 7 activities
 
 All numbers are read from `artifacts/runs/*` (test set = 8 unseen subjects: 12, 20, 22, 27, 30, 32, 46, 47;
 1,960 windows). Model selection used only the 8 validation subjects. Generated 2026-10-28.
+
+## All four models (test Macro-F1, mean ± std over seeds 42, 43, 44)
+
+| Model | Parameters | Both sensors | Accelerometer missing | Gyroscope missing |
+|---|---:|---:|---:|---:|
+| **CNN-LSTM** | 176,455 | **0.873 ± 0.010** | 0.588 ± 0.064 | 0.374 ± 0.050 |
+| TCN | 7,591 | 0.835 ± 0.015 | 0.536 ± 0.036 | 0.255 ± 0.065 |
+| 1D CNN | 11,751 | 0.827 ± 0.032 | 0.493 ± 0.014 | 0.383 ± 0.015 |
+| SNN | 171,783 | 0.695 ± 0.028 | 0.127 ± 0.003 | 0.202 ± 0.021 |
+
+All four use the same split, windows and normalisation. The SNN used its own training settings (see README section 13).
+The rest of this file details the CNN-LSTM.
 
 ## Setup
 

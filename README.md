@@ -10,6 +10,42 @@ and metrics, plus a Streamlit dashboard that only reads cached, offline-trained 
 tested and runs on the same data, but is not part of the preliminary submission.
 
 > Results: [RESULTS.md](RESULTS.md), generated from the actual runs in `artifacts/runs/`.
+
+## Quick start (course staff)
+
+Python 3.12. The trained models are in this repository, so nothing needs retraining. The dataset is not in git:
+step 3 downloads it from Hugging Face (about 330 MB) and rebuilds the windows.
+
+Windows PowerShell:
+
+```powershell
+git clone https://github.com/Sathvikrn/525_Project.git
+cd 525_Project
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements.txt
+python scripts/preprocess.py --download
+streamlit run app.py
+```
+
+Linux / macOS:
+
+```bash
+git clone https://github.com/Sathvikrn/525_Project.git
+cd 525_Project
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python scripts/preprocess.py --download
+streamlit run app.py
+```
+
+Then open http://localhost:8501. Good first stop: the **Inference** page. Pick a model and a window, switch a sensor
+off, and the prediction updates. On Windows, clone to a short path (see the note in section 7).
+
+**Mid-project status.** Working: UI controls driving real PyTorch inference on all four trained models, missing-sensor
+evaluation and model comparison. No mock data is used. **Not yet run:** federated training, so the
+Federated Learning Results page has no results until those runs are done for the final submission.
 >
 > **Teammates adding 1D CNN, TCN or SNN: follow [TEAMMATES.md](TEAMMATES.md).**
 
@@ -43,7 +79,7 @@ data/raw/data.parquet ──► audit ──► watch only, 7 activities ──�
 |---|---|
 | `src/constants.py` | **the protocol**: device, 6-channel order, 2 sensors, 7 activity labels, paths, pinned dataset revision |
 | `src/data/` | `raw.py` download/read · `audit.py` · `preprocess.py` windowing · `split.py` subject split · `normalization.py` · `missing.py` sensor scenarios · `dataset.py` `WindowStore` (shared data interface) |
-| `src/models/` | `base.py` `HARModelPlugin` contract · `registry.py` discovery + self-check · `plugins/cnn_lstm` · `plugins/_template` · reserved slots `cnn1d`, `tcn`, `snn` |
+| `src/models/` | `base.py` `HARModelPlugin` contract · `registry.py` discovery + self-check · `plugins/cnn_lstm`, `cnn1d`, `tcn`, `snn` · `plugins/_template` for new models |
 | `src/training/trainer.py` | shared epoch loop, early stopping |
 | `src/federated/` | FedAvg + FedProx (implemented and tested; not used for the prelim) |
 | `src/evaluation/` | metrics (Macro-F1 primary), result collection / seed aggregation |
@@ -112,6 +148,10 @@ optional `extract_embedding`, `compute_loss`, `visualization_payload`, `metadata
 Conv1d 6->64 k5 + BN + ReLU -> Conv1d 64->128 k5 + BN + ReLU -> Dropout 0.3 -> LSTM (128 hidden, 1 layer)
 -> final hidden state (embedding) -> Dropout 0.3 -> Linear 128->7. All sizes configurable via `--hp`.
 
+**1D CNN** (`plugins/cnn1d`, 11,751 parameters): two temporal convolutions with max pooling and global average pooling.
+**TCN** (`plugins/tcn`, 7,591 parameters): residual causal convolutions with dilations 1, 2, 4, 8, 16.
+**SNN** (`plugins/snn`, 171,783 parameters): rate-coded input spikes into stacked leaky integrate-and-fire layers.
+
 ## 6. Training
 
 * Adam, lr 1e-3, batch 64, gradient clipping 5, CrossEntropy (unweighted).
@@ -128,7 +168,7 @@ Conv1d 6->64 k5 + BN + ReLU -> Conv1d 64->128 k5 + BN + ReLU -> Dropout 0.3 -> L
 Python 3.12. Windows PowerShell:
 
 ```powershell
-cd ece525_fedhar
+cd 525_Project
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install torch --index-url https://download.pytorch.org/whl/cpu   # or a CUDA build
@@ -138,12 +178,12 @@ pip install -r requirements.txt
 Linux / macOS:
 
 ```bash
-cd ece525_fedhar
+cd 525_Project
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-> Windows note: keep the project at a short path (e.g. `C:\Users\<you>\Downloads\ece525_fedhar`) or enable
+> Windows note: keep the project at a short path (e.g. `C:\Users\<you>\525_Project`) or enable
 > long paths - run directories plus file names exceed 260 characters under deeply nested folders.
 
 ## 8. Commands (all verified)
@@ -155,10 +195,8 @@ python scripts/preprocess.py --download
 # real-data end-to-end smoke test (subset of 14 subjects; writes artifacts/smoke/, ~15 s)
 python scripts/smoke_test.py
 
-# PRELIM: centralized CNN-LSTM, 3 seeds (~5 min each on a laptop CPU)
-python train_centralized.py --model cnn_lstm --seed 42
-python train_centralized.py --model cnn_lstm --seed 43
-python train_centralized.py --model cnn_lstm --seed 44
+# PRELIM: centralized, 3 seeds, for any model (finished seeds are skipped; CNN-LSTM takes ~5 min per seed on a laptop CPU)
+python scripts/run_prelim.py --model cnn_lstm
 
 # (re)evaluate the missing-sensor scenarios, embeddings, result tables
 python evaluate_robustness.py --all
@@ -235,7 +273,7 @@ pre-generated spike datasets instead would change preprocessing and make the com
 
 ## 12. Testing
 
-`python -m pytest -q` (43 tests, plus one more per installed teammate plug-in) - data (channel order, 6 channels, 7 classes, 100 samples/window, no leakage,
+`python -m pytest -q` (46 tests with all four models installed) - data (channel order, 6 channels, 7 classes, 100 samples/window, no leakage,
 windows never cross gaps, phone and non-protocol data excluded, train-only normalisation, masking of exactly the
 intended channels, holdout separation), models (shapes, configurability, discovery, missing/broken plug-ins, drop-in
 dummy plug-in, template validity), federated (weighted FedAvg incl. integer buffers, FedProx penalty and gradient,
@@ -246,6 +284,9 @@ fallback), dashboard (every page renders; selector resolves the exact run; toggl
 ## 13. Known limitations
 
 * Only 8 test subjects: per-subject variance is large (worst test subject F1 ≈ 0.65-0.70); report seed means ± std.
+* The SNN was trained with its own settings (AdamW, weight decay 0.05, batch 256, up to 60 epochs, patience 15); the
+  other three use the shared defaults. Its spike draws depend on the device, so re-scoring on CPU differs from the
+  saved GPU numbers by up to 0.008 Macro-F1.
 * Zero-filling a missing sensor is the shared fair baseline, not the best imputation strategy.
 * Model selection uses full-sensor validation F1.
 * SIDDHA timestamps are per-recording relative times from the authors' reconstruction.

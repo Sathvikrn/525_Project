@@ -46,7 +46,7 @@ class SNN(HARModelPlugin):
     DISPLAY_NAME = "Spiking Neural Network"
     DESCRIPTION = ("Rate-coded input spikes drive stacked leaky integrate-and-fire layers; "
                    "the class with the most output spikes over the 5-s window wins.")
-    AUTHOR = "Teammate B"
+    AUTHOR = "Colin"
     DEFAULT_HPARAMS = {
         "hidden_sizes": [512, 256, 128],
         "beta": 0.95,        # membrane decay per sample (applied as beta ** (1 / steps_per_sample) per sub-step)
