@@ -1,0 +1,105 @@
+# Learning content that ships with the CNN-LSTM plug-in (see CONTENT_GUIDE.md).
+pages:
+  - id: cnn_lstm
+    section: beginner
+    group: Models
+    order: 40
+    title: CNN-LSTM
+    subtitle: Spot short motion patterns with convolutions, then remember how they unfold over time with an LSTM.
+    layout: topic
+    pros:
+      - "Combines the strengths of both parts: the CNN finds **local shapes** and the LSTM understands **order and timing**."
+      - Our strongest model so far on the smartwatch data.
+      - Mature, well-understood, and fast on ordinary CPUs (milliseconds per window).
+    cons:
+      - The LSTM reads the window step by step, which is slower to train than a pure CNN or TCN.
+      - Has more moving parts to tune (kernel size, channels, hidden size, dropout).
+      - Its internal memory is hard to interpret.
+    description: |
+      A CNN-LSTM is a **two-stage** model:
+
+      1. **CNN stage:** two layers of 1D convolutions slide small filters along the 5-second window. At every moment
+         they produce a short list of *features* such as "sharp upward swing" or "steady wobble".
+      2. **LSTM stage:** a **Long Short-Term Memory** network reads those feature lists in order, one time step at a
+         time. It keeps a running **memory** (the *cell state*) and decides at each step what to keep, what to forget
+         and what to add.
+
+      After the last time step, the LSTM's final state summarises the whole window, and a final layer turns that
+      summary into scores for the 7 activities.
+    visual:
+      name: cnn-lstm
+      tour:
+        - { target: input, title: Sensor signal, text: The highlighted region is the part of the window being processed at this time step. }
+        - { target: conv, title: CNN features, text: "The convolutions turn each moment into a column of features (coloured squares). Brighter means a stronger response." }
+        - { target: cells, title: LSTM cells, text: The same LSTM cell is reused at every time step and reads one feature column at a time. }
+        - { target: memory, title: The memory line, text: "The cell state carries information forward. Dots show how much the memory holds after each step." }
+        - { target: output, title: Prediction, text: After the last step the final memory is classified into the 7 activities. }
+      code:
+        - { label: Architecture, path: src/models/plugins/cnn_lstm/plugin.py, symbol: CNNLSTM.__init__ }
+        - { label: Forward pass, path: src/models/plugins/cnn_lstm/plugin.py, symbol: CNNLSTM._features }
+    details: |
+      **Where it's used:** activity recognition, speech, ECG analysis, and any signal where both short shapes and longer
+      context matter.
+
+      **Ours:** two Conv1D layers (64 and 128 filters, kernel size 5, each followed by batch-norm and ReLU), dropout,
+      one LSTM layer with 128 hidden units, and a linear classifier, about 176,000 weights in total. It is the reference
+      architecture of the project and was the first model trained on the shared pipeline.
+
+      **Limits:** it relies heavily on the **gyroscope**: turning the gyroscope off hurts it more than turning off the
+      accelerometer (see *What if… a sensor is missing*). It also cannot start predicting before it has read the whole window.
+    visual_description: |
+      The top row is the sensor signal with a highlight box that moves forward in time. Below it, each column of
+      coloured squares is the CNN's output for one time step and lights up as it is computed. The row of boxes is the
+      LSTM, unrolled over time: the active step is filled in, and the arrows show the hidden state being passed along.
+      The yellow line above the cells is the **cell state**; the dots on it grow when the memory holds more information.
+      Once all steps are read, the prediction bars on the right settle on the answer.
+
+  - id: maths-cnn_lstm
+    section: intermediate
+    group: Maths of the Models
+    order: 40
+    title: The maths of the CNN-LSTM
+    subtitle: Convolution features, then the LSTM's gate equations.
+    blocks:
+      - type: text
+        md: |
+          The CNN half uses the same convolution formula as the 1D CNN page. Here we focus on what makes the LSTM
+          special: **gates**. A gate is a number between 0 and 1, computed by a sigmoid, that multiplies information
+          to let it through (≈1) or block it (≈0).
+      - type: formula
+        title: The three gates
+        tex: |
+          \v{f}{f_t} = \sigma(W_f[\v{h}{h_{t-1}}, \v{x}{x_t}] + b_f),\quad
+          \v{i}{i_t} = \sigma(W_i[h_{t-1}, x_t] + b_i),\quad
+          \v{o}{o_t} = \sigma(W_o[h_{t-1}, x_t] + b_o)
+        variables:
+          - { symbol: 'f_t', id: f, meaning: "**Forget** gate: how much of the old memory to keep", kind: computed, range: '0 … 1' }
+          - { symbol: 'i_t', id: i, meaning: "**Input** gate: how much new information to write", kind: computed, range: '0 … 1' }
+          - { symbol: 'o_t', id: o, meaning: "**Output** gate: how much of the memory to reveal", kind: computed, range: '0 … 1' }
+          - { symbol: 'x_t', id: x, meaning: CNN feature vector at time step $t$ (128 values), kind: input }
+          - { symbol: 'h_{t-1}', id: h, meaning: Previous hidden state (128 values), kind: computed }
+          - { symbol: 'W, b', meaning: Weight matrices and biases of each gate, kind: learned }
+          - { symbol: '\sigma', meaning: "Sigmoid $1/(1+e^{-z})$, squashes any number into (0, 1)", kind: constant }
+        code:
+          - { label: LSTM in our model, path: src/models/plugins/cnn_lstm/plugin.py, symbol: CNNLSTM.__init__ }
+      - type: formula
+        title: Memory update
+        tex: |
+          \v{c}{c_t} = \v{f}{f_t} \odot \v{cp}{c_{t-1}} + \v{i}{i_t} \odot \v{ch}{\tilde{c}_t},\qquad
+          \v{h}{h_t} = \v{o}{o_t} \odot \tanh(c_t)
+        md: The cell state is updated by **adding** rather than repeatedly multiplying, which lets information (and gradients) survive across many time steps. That's the "long short-term" in the name.
+        variables:
+          - { symbol: 'c_t', id: c, meaning: Cell state (the long-term memory), kind: computed }
+          - { symbol: 'c_{t-1}', id: cp, meaning: Previous cell state, kind: computed }
+          - { symbol: '\tilde{c}_t', id: ch, meaning: "Candidate new content, $\\tanh(W_c[h_{t-1},x_t]+b_c)$", kind: computed, range: '−1 … 1' }
+          - { symbol: 'f_t, i_t', id: f, meaning: Forget and input gates from above, kind: computed }
+          - { symbol: 'h_t', id: h, meaning: Hidden state (the output at step $t$); the final $h_T$ is the embedding that gets classified, kind: output }
+          - { symbol: '\odot', meaning: Element-wise multiplication, kind: constant }
+        code:
+          - { label: Final hidden state → classifier, path: src/models/plugins/cnn_lstm/plugin.py, symbol: CNNLSTM.forward }
+        visual:
+          name: lstm-gates
+          tour:
+            - { target: gates, text: Here the gates are fixed sliders so you can feel what each one does. In the real network they are recomputed at every step. }
+            - { target: chart, text: "An event arrives at t = 3. With the forget gate near 1 the memory (purple) holds on to it; lower f and it fades quickly." }
+            - { target: halflife, text: 'The number of steps until half the memory is gone, which is roughly how far back the LSTM can "look".' }

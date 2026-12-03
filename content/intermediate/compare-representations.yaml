@@ -1,0 +1,30 @@
+id: compare-representations
+section: intermediate
+group: Comparison
+order: 140
+title: What the model "sees"
+subtitle: Each window becomes a point in the model's internal space.
+blocks:
+  - type: text
+    md: |
+      Just before the final classification layer, every model turns a window into a list of numbers called an
+      **embedding** (128 numbers for the CNN-LSTM). Windows the model considers similar get similar embeddings. We
+      can't look at 128 dimensions, so we squash them to 2 with **PCA** (a linear projection) or **UMAP** (a
+      non-linear one that preserves neighbourhoods).
+  - type: visual
+    name: embedding-map
+    tour:
+      - { target: projection, text: "Switch between PCA and UMAP; every dot glides to its new position." }
+      - { target: color, text: "Colour the dots by activity, by sensor condition (all sensors vs. one missing), or by whether the prediction was correct." }
+      - { target: points, text: "Each dot is one test window. Tight, separated clusters mean the model has learned distinct motion signatures." }
+    code:
+      - { label: extract_embedding (CNN-LSTM), path: src/models/plugins/cnn_lstm/plugin.py, symbol: CNNLSTM.extract_embedding }
+      - { label: extract_embedding (SNN firing rates), path: src/models/plugins/snn/plugin.py, symbol: SNN.extract_embedding }
+  - type: text
+    md: |
+      **Try this:** colour by **sensor condition**. With PCA (fitted on full-sensor windows only), windows with a
+      missing sensor drift away from their clusters. That drift is exactly why accuracy drops when a sensor is missing,
+      which is where the next section starts.
+  - type: callout
+    tone: info
+    md: "Embeddings are computed offline with `python scripts/compute_embeddings.py --run-id <run>`. At the time of writing, only the CNN-LSTM seed 42 run has them, so add more runs to see the SNN's view."

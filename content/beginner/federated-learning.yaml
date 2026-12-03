@@ -1,0 +1,77 @@
+id: federated-learning
+section: beginner
+group: Federated Learning
+order: 60
+title: Federated Learning
+subtitle: Training one shared model while everyone's data stays on their own device.
+layout: topic
+
+pros:
+  - "**Privacy:** raw sensor data never leaves the watch; only model updates are shared."
+  - Learns from many people's data without building a central database that could leak or be misused.
+  - Saves bandwidth, because a model update is usually much smaller than months of raw sensor recordings.
+cons:
+  - Clients can **drop out** (battery, no Wi-Fi), so each round only sees part of the data.
+  - People behave differently (**non-IID data**), which pulls the shared model in different directions.
+  - The server can't inspect the data, so a **bad or malicious client** is hard to spot.
+  - Much slower to train than putting all the data in one place.
+
+description: |
+  Normally ("**centralized** training") everyone's data is uploaded to one server and a model is trained there.
+  Federated learning turns this around: **the model travels to the data, not the data to the model.**
+
+  One *round* of federated learning (the **FedAvg** algorithm) has four steps:
+
+  1. The **server** sends the current global model to the clients (in our project each client is one person's watch).
+  2. Each **client** trains that model for a little while on its *own* data, privately.
+  3. Each client sends back only its **updated weights**, never its recordings.
+  4. The server **averages** the updates, giving more weight to clients with more data, to get the new global model.
+
+  Repeat for many rounds and the global model learns from everybody, even though nobody shared their data.
+
+visual:
+  name: fl-privacy
+  caption: Watch a few rounds, then press **"Try to peek"**. Raw data never leaves a device; only model weights move.
+  tour:
+    - target: server
+      title: The server
+      text: Holds the global model and coordinates training, but never sees anyone's sensor data.
+    - target: clients
+      title: The clients
+      text: Each smartwatch is a client. In our experiments one client equals one person (up to 35 people).
+    - target: data
+      title: Private data
+      text: Each client's recordings stay locked on the device for the whole process.
+    - target: updates
+      title: What travels
+      text: Blue packets are the global model going out; orange packets are the clients' updated weights (Δw) coming back. That's all that is ever sent.
+    - target: round
+      title: Rounds
+      text: Every completed cycle is one round. The global model improves round after round.
+  code:
+    - label: Federated training loop
+      path: src/federated/engine.py
+      symbol: run_federated
+    - label: FedAvg averaging
+      path: src/federated/aggregation.py
+      symbol: fedavg_aggregate
+
+details: |
+  **Where it's used:** phone keyboards learning next-word prediction, hospitals jointly training diagnosis models
+  without sharing patient records, and wearables learning from many users.
+
+  **In our project:** the FedAvg and FedProx algorithms are implemented in `src/federated/` and use exactly the same
+  data, models and metrics as centralized training. Each training subject is one client, and in the *mixed* setting
+  some clients **permanently lack a sensor**, which is realistic for a fleet of different watches.
+
+  **Limits:** federated learning reduces privacy risk but doesn't remove it completely. Model updates can still leak
+  hints about the data, so real systems add tools such as secure aggregation or differential privacy. It also
+  takes many more rounds to reach the accuracy of centralized training, especially when clients' data differ a lot.
+  The *What if…* section in Intermediate explores what happens when clients go missing or misbehave.
+
+visual_description: |
+  The server sits at the top and five smartwatch clients sit below, each with a locked data store. The phases are
+  shown in the badges under the animation: the global model (**w**) travels down, clients train (spinning ring),
+  updates (**Δw**) travel up, and the server averages them using the formula *w = Σ (nₖ/n)·wₖ*. The accuracy
+  in the corner rises with each round. The "peek" button sends a probe at a client's data and it is blocked,
+  because in federated learning there is simply no channel for raw data to leave the device.

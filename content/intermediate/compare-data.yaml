@@ -1,0 +1,40 @@
+id: compare-data
+section: intermediate
+group: Comparison
+order: 110
+title: Meet the data
+subtitle: The real smartwatch recordings every model learns from.
+blocks:
+  - type: text
+    md: |
+      Before comparing models, look at what they see. All models in this project use **exactly the same data**: the
+      public **SIDDHA** dataset (the reconstructed WISDM release), recorded by 51 people wearing a smartwatch on their
+      dominant wrist.
+
+      - **Sensors:** accelerometer (linear acceleration, x/y/z) and gyroscope (rotation speed, x/y/z) = **6 channels**
+      - **Activities:** Walking, Jogging, Stairs, Sitting, Standing, Kicking (soccer), Dribbling (basketball)
+      - **Windows:** non-overlapping 5-second slices at 20 Hz = **100 time steps × 6 channels**, 12,294 windows in total
+      - **Split by person:** 35 people for training, 8 for validation and 8 for testing, so models are always
+        evaluated on **people they have never seen**
+  - type: visual
+    name: data-explorer
+    caption: Only validation and test subjects are listed, the people no model was trained on.
+    tour:
+      - { target: picker, text: "Choose a person, an activity and a window. Try Jogging versus Sitting." }
+      - { target: view, text: "Original shows the raw sensor units. Model input shows the normalised tensor each model actually receives." }
+      - { target: traces, text: "Each panel is one sensor; the three colours are its x, y and z axes over 5 seconds." }
+    code:
+      - { label: Data interface (WindowStore), path: src/data/dataset.py, symbol: WindowStore }
+      - { label: Normalisation, path: src/data/normalization.py, symbol: normalize }
+      - { label: Missing-sensor mask, path: src/data/missing.py, symbol: channel_mask }
+  - type: text
+    md: |
+      **Things to notice:**
+      - *Jogging* has big, fast, regular swings; *Walking* is similar but smaller and slower.
+      - *Sitting* and *Standing* are almost flat, so they are told apart mainly by the **orientation** of the wrist
+        (the constant gravity component in the accelerometer).
+      - In **Model input** view, switch a sensor off: its channels become exactly zero. This is the shared
+        *missing-sensor engine*, identical for every model, so the comparison stays fair.
+  - type: callout
+    tone: info
+    md: "**Normalisation** (z-scoring) uses means and standard deviations computed **only from the training people**. Using test statistics would leak information about the test set into training."

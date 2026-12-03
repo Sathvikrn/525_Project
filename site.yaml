@@ -1,0 +1,25 @@
+# Learning-journey website settings. Edit freely; the site reloads this on every request.
+title: "Federated Spiking Networks for Wearable Activity Recognition"
+creators:
+  - "Creator Name 1"
+  - "Creator Name 2"
+  - "Creator Name 3"
+course: "ECE 425/525 Deep Learning"
+description: >
+  This site is an interactive journey that develops your understanding of machine learning,
+  with a focus on Spiking Neural Networks (SNNs) and Federated Learning. You start with the
+  big ideas and friendly animations, move on to the mathematics that drives each model and
+  experiment with our trained models on real smartwatch data, and finish with everything you
+  need to change the code and train models on your own machine.
+# Optional: base URL of the repository (e.g. https://github.com/<org>/<repo>/blob/main).
+# When set, every "<->" code view gets an "Open on GitHub" link.
+repo_url: ""
+
+# The three stages of the journey, in order. Page files declare which stage they belong to.
+sections:
+  - id: beginner
+    label: Beginner
+  - id: intermediate
+    label: Intermediate
+  - id: advanced
+    label: Advanced

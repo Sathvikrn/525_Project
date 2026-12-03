@@ -1,0 +1,80 @@
+id: machine-learning
+section: beginner
+group: Foundations
+order: 10
+title: What is Machine Learning?
+subtitle: Teaching a computer by showing it examples instead of writing the rules yourself.
+layout: topic
+
+pros:
+  - Learns patterns that are too subtle or too complex to write down as rules (no one can hand-code "what jogging looks like" in raw sensor numbers).
+  - Improves automatically with more and better data.
+  - One recipe (data → model → loss → training) works for images, sound, text and, here, **smartwatch motion**.
+cons:
+  - Needs lots of **labelled** examples, and its predictions are only as good as that data.
+  - 'Can be a "black box": it is hard to say *why* a prediction was made.'
+  - Can fail silently on situations it never saw during training, such as a new person, a missing sensor or a broken device.
+
+description: |
+  Imagine teaching a friend to recognise activities from a smartwatch. You wouldn't hand them a rulebook. You'd
+  show them hundreds of examples: *"this wiggle is walking, this big fast swing is jogging, this flat line is sitting"*.
+  Machine learning does the same thing with a computer.
+
+  Every machine-learning system in this project has the same four ingredients:
+
+  1. **Data**: 5-second windows of smartwatch accelerometer and gyroscope readings (100 time steps × 6 channels),
+     each labelled with what the person was doing.
+  2. **A model**: a function with many adjustable numbers called **weights** (our models have about 170,000).
+     It takes a window in and produces a score for each of the 7 activities.
+  3. **A loss**: a single number measuring how wrong the scores are. A small loss means good predictions.
+  4. **Training**: repeatedly show examples, measure the loss, and nudge every weight slightly in the direction
+     that makes the loss smaller. Repeat thousands of times.
+
+  After training we test the model on **people it has never seen**, because a model that only works on its
+  training data is not useful.
+
+visual:
+  name: ml-pipeline
+  caption: Press **▶** to train. The weights (lines) strengthen, the loss falls and the prediction locks onto the true activity.
+  tour:
+    - target: input
+      title: The input
+      text: A 5-second window of smartwatch motion. Here we show 3 of the 6 channels. Different activities make different shapes.
+    - target: network
+      title: The model
+      text: Circles are neurons and lines are weights. Signals flow left to right; blue lines push a neuron up, orange lines push it down. Training changes how strong each line is.
+    - target: output
+      title: The prediction
+      text: The model outputs a probability for each of the 7 activities. The highlighted bar is its best guess.
+    - target: loss
+      title: The loss
+      text: How wrong the model is. Training is just "make this number go down" and is done by adjusting every weight a tiny bit, many times.
+    - target: controls
+      title: Try it
+      text: Press play to train from scratch, or reset to see the untrained model guess randomly.
+  code:
+    - label: Model contract
+      path: src/models/base.py
+      symbol: HARModelPlugin
+    - label: One training epoch
+      path: src/training/trainer.py
+      symbol: train_one_epoch
+
+details: |
+  **Where it's used:** fitness trackers that count steps and detect workouts, fall detection for elderly people,
+  voice assistants, photo search, spam filters, medical image screening and much more.
+
+  **Our project:** we compare different *types* of model (CNN, CNN-LSTM, TCN and SNN) on exactly the same data, and
+  ask two extra questions:
+  - What happens when a sensor is **missing** (for example the gyroscope is turned off to save battery)?
+  - Can we train **without collecting everyone's data in one place**? That's *federated learning*.
+
+  **Limits to remember:** a model only knows what its data showed it. Our data comes from 51 people doing 7 activities
+  with the watch on the dominant wrist; it knows nothing about swimming, or a watch worn on the other hand.
+
+visual_description: |
+  The animation is a simplified version of what our real models do. On the left, the input window changes every few
+  seconds between different activities. In the middle, the network's weights start out random (faint, mixed colours).
+  As you train, the important connections grow stronger. On the right, the probability bars start out spread
+  evenly (the model is guessing) and become confident and correct. The red curve at the bottom is the loss: it
+  drops quickly at first, then flattens as the model gets close to its best.

@@ -1,0 +1,56 @@
+# TEAMMATE LESSON TEMPLATE  (this folder is ignored because its name starts with "_")
+#
+# Copy this file next to your plugin.py. It provides your model's pages in the learning journey:
+#   1. a Beginner "topic" page   (pros/cons → how it works → visual → uses & limits → about the visual)
+#   2. an Intermediate maths page (formulas with interactive variable tables)
+# Full rules and every field: CONTENT_GUIDE.md.  Check your file: python scripts/check_content.py
+#
+# YAML tips: put text containing ": " or "," in quotes when it is inside { ... }; use "|" for multi-line text.
+# Markdown and $inline maths$ work in every text field. Formulas use LaTeX; wrap a symbol as \v{id}{symbol} to
+# link it to the variable row with the same id (hovering either highlights both).
+pages:
+  - id: mymodel                     # = your MODEL_ID; becomes the page URL /learn/mymodel
+    section: beginner
+    group: Models
+    order: 55                       # position within the stage (see CONTENT_GUIDE.md for the numbering)
+    title: My Model
+    subtitle: One sentence that captures the idea.
+    layout: topic
+    pros:
+      - First strength.
+      - Second strength.
+    cons:
+      - First weakness.
+    description: |
+      Explain how the model works in plain language. No formulas here; they go on the maths page.
+    visual:
+      name: cnn-kernel              # any name from web/src/visuals/registry.ts (or register your own)
+      caption: Optional one-line caption under the visual.
+      tour:                         # the ⓘ button: steps that highlight parts of the visual (data-tour targets)
+        - { target: signal, title: The input, text: Explain this part. }
+        - { target: output, title: The output, text: Explain that part. }
+      code:                         # the <-> button: real code shown live from the repository
+        - { label: Forward pass, path: src/models/plugins/mymodel/plugin.py, symbol: MyModel.forward }
+    details: |
+      Where it's used, and its limitations.
+    visual_description: |
+      Describe what the reader sees in the visual.
+
+  - id: maths-mymodel
+    section: intermediate
+    group: Maths of the Models
+    order: 55
+    title: The maths of My Model
+    blocks:
+      - type: text
+        md: Introduce the formulas that make this model different.
+      - type: formula
+        title: Core update rule
+        tex: '\v{y}{y} = \v{w}{W}\,\v{x}{x} + b'
+        md: Optional explanation shown under the formula.
+        variables:
+          - { symbol: 'y', id: y, meaning: Output, kind: output }
+          - { symbol: 'W', id: w, meaning: Weight matrix, kind: learned, range: 'small' }
+          - { symbol: 'x', id: x, meaning: Input window, kind: input, range: '[B, 100, 6]' }
+        code:
+          - { label: forward, path: src/models/plugins/mymodel/plugin.py, symbol: MyModel.forward }

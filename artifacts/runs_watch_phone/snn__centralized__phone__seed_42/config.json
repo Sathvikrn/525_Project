@@ -1,0 +1,39 @@
+{
+  "run_id": "snn__centralized__phone__seed_42",
+  "model": "snn",
+  "sensors": "phone",
+  "channels": 6,
+  "hparams": {
+    "hidden_sizes": [
+      512,
+      256,
+      128
+    ],
+    "beta": 0.95,
+    "clip": 3.0,
+    "steps_per_sample": 1,
+    "signed": true,
+    "logit_scale": 0.2,
+    "init_gain": 3.0,
+    "eval_seed": 0
+  },
+  "training": {
+    "optimizer": "adamw",
+    "lr": 0.001,
+    "weight_decay": 0.05,
+    "batch_size": 256,
+    "max_epochs": 60,
+    "patience": 15,
+    "class_weighted": false,
+    "modality_dropout": 0.0,
+    "grad_clip": 5.0,
+    "eval_batch_size": 512
+  },
+  "seed": 42,
+  "window_len": 100,
+  "n_classes": 7,
+  "train_seconds": 245.20339859998785,
+  "device": "cuda",
+  "created_utc": "2026-11-01T23:56:43+00:00",
+  "note": "watch+phone experiment; not comparable to artifacts/runs unless --sensors watch"
+}

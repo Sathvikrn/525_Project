@@ -1,0 +1,103 @@
+# Learning content for the TCN slot. Add plugin.py to this folder (copy src/models/plugins/_template/plugin.py)
+# to register the model; the lesson is already live.
+pages:
+  - id: tcn
+    section: beginner
+    group: Models
+    order: 50
+    title: Temporal Convolutional Networks (TCN)
+    subtitle: Convolutions that skip ahead further at every layer, so the network sees far back in time cheaply.
+    layout: topic
+    pros:
+      - Sees a **long history** with few layers, because the receptive field doubles with each layer.
+      - Fully parallel (no step-by-step loop like an LSTM), so it is fast to train.
+      - "**Causal**: the output at time t only uses the past, so it can run in real time on a live stream."
+    cons:
+      - The receptive field is fixed by the architecture; anything older than it is invisible.
+      - Must store the whole receptive field of past inputs when used on a live stream.
+      - More design choices (dilations, kernel size, residual blocks) than a plain CNN.
+    description: |
+      A TCN is a stack of 1D convolutions with two twists:
+
+      - **Causal:** each output only looks at the current and *earlier* time steps, never the future.
+      - **Dilated:** layer 1 looks at neighbouring samples, layer 2 skips every other sample, layer 3 every fourth,
+        and so on (dilations 1, 2, 4, 8…). The gaps double at each layer.
+
+      Because the gaps double, the stretch of input that one output can "see" (its **receptive field**) grows
+      *exponentially* with depth, while the number of weights only grows linearly. Four layers with kernel size 2
+      already see 16 time steps; a few more layers cover our entire 100-step window.
+
+      TCNs also add **residual connections** (each block's input is added to its output), which keeps deep stacks
+      easy to train.
+    visual:
+      name: tcn-dilation
+      tour:
+        - { target: input, title: Input sequence, text: "The bottom row is the time series, oldest on the left and newest on the right." }
+        - { target: layers, title: Dilated layers, text: "Each node connects to the node below it and one further back. The jump (d) doubles each layer: 1, 2, 4, 8." }
+        - { target: output, title: Pick an output, text: Click any top node. The highlighted paths show every input that can influence it. }
+        - { target: receptive, title: Receptive field, text: With dilations the output sees 16 inputs from only 4 layers. }
+        - { target: toggle, title: Compare, text: Switch to no dilation. The same 4 layers now see only 5 inputs. }
+        - { target: causal, title: Causal, text: Inputs to the right of the chosen output (the future) are never used. }
+      code:
+        - { label: Plug-in template (start your TCN here), path: src/models/plugins/_template/plugin.py }
+        - { label: Model contract every TCN must follow, path: src/models/base.py, symbol: HARModelPlugin }
+    details: |
+      **Where it's used:** audio generation (WaveNet introduced dilated causal convolutions), sequence forecasting,
+      and activity recognition. TCNs often match or beat LSTMs on sequence tasks while training faster.
+
+      **In our project:** the TCN is a reserved slot (`tcn`). Its lesson already exists, and once a teammate adds
+      `plugin.py` to `src/models/plugins/tcn/`, the trained model joins every comparison page automatically.
+
+      **Limits:** choose the dilations so the receptive field covers at least the longest pattern you care about.
+      For a 5-second window at 20 Hz, that means up to 100 samples.
+    visual_description: |
+      Each row is a layer; the bottom row is the input and the top row is the output. Lines are the connections of
+      kernel size 2: every node combines the node directly below it with one `d` steps further back. The purple paths
+      trace everything that feeds the selected output (circled). The stats underneath count how many inputs that output
+      can see. Toggle *No dilation* to see the receptive field shrink from 16 to 5 with the same number of layers.
+
+  - id: maths-tcn
+    section: intermediate
+    group: Maths of the Models
+    order: 50
+    title: The maths of TCNs
+    subtitle: Dilated causal convolution, receptive fields and residual blocks.
+    blocks:
+      - type: formula
+        title: Dilated causal convolution
+        tex: |
+          \v{y}{y[t]} = \v{b}{b} + \sum_{j=0}^{\v{k}{k}-1} \v{w}{w[j]}\; \v{x}{x[t - \v{d}{d}\cdot j]}
+        md: "Compare this with the ordinary convolution: the input index steps back by $d$ instead of 1, and only goes into the **past** ($t - d\\,j$), never the future."
+        variables:
+          - { symbol: 'y[t]', id: y, meaning: Output at time $t$, kind: output }
+          - { symbol: 'x[t - d\cdot j]', id: x, meaning: "Input $d \\cdot j$ steps in the past", kind: input }
+          - { symbol: 'w[j]', id: w, meaning: Kernel weights, kind: learned }
+          - { symbol: 'b', id: b, meaning: Bias, kind: learned }
+          - { symbol: 'k', id: k, meaning: Kernel size, kind: hyperparameter, range: '2 … 7' }
+          - { symbol: 'd', id: d, meaning: Dilation of this layer, kind: hyperparameter, range: '1, 2, 4, 8, … (doubling)' }
+        code:
+          - { label: Plug-in template, path: src/models/plugins/_template/plugin.py }
+      - type: formula
+        title: Receptive field
+        tex: |
+          \v{r}{R} = 1 + (\v{k}{k} - 1)\sum_{\ell=1}^{\v{l}{L}} \v{d}{d_\ell} \;=\; 1 + (k-1)(2^{L} - 1) \quad\text{for } d_\ell = 2^{\ell-1}
+        md: Doubling dilations make $R$ grow **exponentially** with depth $L$. With $k = 3$, six layers give $R = 1 + 2 \cdot 63 = 127$, enough to cover a whole 100-sample window.
+        variables:
+          - { symbol: 'R', id: r, meaning: Number of input steps that can influence one output, kind: computed }
+          - { symbol: 'k', id: k, meaning: Kernel size, kind: hyperparameter }
+          - { symbol: 'L', id: l, meaning: Number of dilated layers, kind: hyperparameter }
+          - { symbol: 'd_\ell', id: d, meaning: Dilation of layer $\ell$, kind: hyperparameter }
+        visual:
+          name: tcn-dilation
+          props: { showFormula: true }
+          tour:
+            - { target: toggle, text: Compare doubling dilations with none. }
+            - { target: receptive, text: "The formula evaluated live: 1 + (2 − 1)·(1 + 2 + 4 + 8) = 16." }
+      - type: formula
+        title: Residual block
+        tex: '\v{out}{\mathbf{o}} = \mathrm{ReLU}\big(\v{in}{\mathbf{x}} + \mathcal{F}(\mathbf{x})\big)'
+        md: Each TCN block learns only a *correction* $\mathcal{F}$ to its input. If a block isn't useful it can learn $\mathcal{F} \approx 0$, which makes very deep stacks trainable.
+        variables:
+          - { symbol: '\mathbf{x}', id: in, meaning: Block input, kind: input }
+          - { symbol: '\mathcal{F}', meaning: "Two dilated convolutions with normalisation, ReLU and dropout", kind: learned }
+          - { symbol: '\mathbf{o}', id: out, meaning: Block output, kind: output }

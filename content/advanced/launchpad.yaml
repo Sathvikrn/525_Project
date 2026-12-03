@@ -1,0 +1,45 @@
+id: advanced-launchpad
+section: advanced
+group: Launchpad
+order: 10
+title: Your launchpad
+subtitle: From here on, you're not just reading about the models. You're changing them.
+blocks:
+  - type: text
+    md: |
+      Everything you've seen so far is produced by the code in this repository. The Advanced section gives you the
+      tools to **change that code and those settings, and train your own models on your own computer**.
+
+      **One important thing first: training takes time.** The website never trains models itself; it only *reads*
+      results that were trained beforehand. Our centralized runs took roughly **4–6 minutes each** on the machine
+      that trained them; a federated run trains every client in every round (35 clients × 30 rounds by default) and
+      takes **many times longer**. So the workflow is:
+
+      1. **Choose** what to change (a hyper-parameter, the training method, the number of clients…)
+      2. **Run** the training command on your machine and let it finish
+      3. **Refresh** this site, and your new run is available to the comparison visuals
+  - type: callout
+    tone: warning
+    title: Before you start
+    md: |
+      You need Python 3.12+ and the project's packages: `pip install -r requirements.txt`, plus the processed data
+      (`python scripts/preprocess.py --download`, done once). The full setup is in `README.md`.
+  - type: visual
+    name: code-map
+    tour:
+      - { target: map, text: "The whole pipeline, left to right: data preparation, models, training, and finally this website. Click any box to read its code." }
+      - { target: plugin, text: "The highlighted box is the only place you need to touch to add a new model: one folder with plugin.py and lesson.yaml." }
+      - { target: site, text: "This website: a FastAPI backend that reads results and lesson files, and a React frontend for the visuals." }
+    code:
+      - { label: Project README, path: README.md }
+  - type: text
+    md: |
+      **What's safe to change?**
+
+      | You want to… | Change | Effect on the fair comparison |
+      |---|---|---|
+      | Try different hyper-parameters | the experiment builder (next page) or `--hp` | new *variant*, kept separate |
+      | Train with federated learning | `--method fedavg` or `fedprox` | new run, compared like-for-like |
+      | Make a model robust to missing sensors | `--modality-dropout 0.3` | new *variant*, kept separate |
+      | Add a whole new architecture | a new plug-in folder | joins every comparison automatically |
+      | Change shared data, splits or metrics | discuss with the team first | would invalidate every existing result |
