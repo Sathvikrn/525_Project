@@ -7,8 +7,8 @@ and metrics, plus an interactive **learning-journey website** (Beginner → Inte
 Streamlit dashboard. Models are trained offline; both apps run them live for inference and read saved results elsewhere.
 
 **Current protocol (preliminary submission): smartwatch only (accelerometer + gyroscope, 6 channels),
-7 activities, centralized training.** The federated-learning engine (FedAvg / FedProx) is implemented and
-tested and runs on the same data, but is not part of the preliminary submission.
+7 activities.** All four models are trained centralized and federated (FedAvg and FedProx, 35 clients = 35 training
+people, up to 100 rounds × 2 local epochs, seeds 42/43/44), on the same data, split and metrics.
 
 > Results: [RESULTS.md](RESULTS.md), generated from the actual runs in `artifacts/runs/`.
 
@@ -45,8 +45,7 @@ Then open http://localhost:8501. Good first stop: the **Inference** page. Pick a
 off, and the prediction updates. On Windows, clone to a short path (see the note in section 7).
 
 **Mid-project status.** Working: UI controls driving real PyTorch inference on all four trained models, missing-sensor
-evaluation and model comparison. No mock data is used. **Not yet run:** federated training, so the
-Federated Learning Results page has no results until those runs are done for the final submission.
+evaluation and model comparison, centralized and federated. No mock data is used.
 >
 > **Teammates adding 1D CNN, TCN or SNN: follow [TEAMMATES.md](TEAMMATES.md).**
 
@@ -83,7 +82,7 @@ data/raw/data.parquet ──► audit ──► watch only, 7 activities ──�
 | `src/data/` | `raw.py` download/read · `audit.py` · `preprocess.py` windowing · `split.py` subject split · `normalization.py` · `missing.py` sensor scenarios · `dataset.py` `WindowStore` (shared data interface) |
 | `src/models/` | `base.py` `HARModelPlugin` contract · `registry.py` discovery + self-check · `plugins/cnn_lstm`, `cnn1d`, `tcn`, `snn` · `plugins/_template` for new models |
 | `src/training/trainer.py` | shared epoch loop, early stopping |
-| `src/federated/` | FedAvg + FedProx (implemented and tested; not used for the prelim) |
+| `src/federated/` | FedAvg + FedProx (1 training subject = 1 client) |
 | `src/evaluation/` | metrics (Macro-F1 primary), result collection / seed aggregation |
 | `src/experiments/` | `RunSpec` + exact run resolution, CLI parsing, end-to-end run pipeline |
 | `server/` | FastAPI backend of the website: lesson loader/validator (`content.py`), live source viewer (`source.py`), data API (`data_api.py`) |
@@ -165,9 +164,11 @@ Conv1d 6->64 k5 + BN + ReLU -> Conv1d 64->128 k5 + BN + ReLU -> Dropout 0.3 -> L
   Seeds 42/43/44 stopped at epochs 26/28/35 (best 18/20/27). The test set is never used for selection.
 * Hyper-parameters are the planned defaults. (A small validation-only check on the earlier 18-activity setup
   found lr 1e-3, lr 3e-3 and dropout 0.5 within 0.005 Macro-F1 of each other; archived.)
-* FL (not run for the prelim): one subject = one client; FedAvg sample-weighted averaging (integer BatchNorm
+* FL: one subject = one client, up to 100 rounds × 2 local epochs, early stop after 20 rounds without improvement; FedAvg sample-weighted averaging (integer BatchNorm
   counters take the max); FedProx adds (mu/2)·||w - w_global||² with a fixed per-round global reference.
   FL reduces the need to centralise raw data; it is not a privacy guarantee.
+  A first batch capped at 30 rounds was still improving when it stopped (about 4-7 Macro-F1 points lower), so all
+  federated runs were redone with up to 100 rounds; only the 100-round runs are kept in `artifacts/runs/`.
 
 ## 7. Setup
 
@@ -220,9 +221,10 @@ streamlit run app.py
 python -m pytest -q
 python scripts/check_plugins.py
 
-# optional, beyond the prelim: federated learning
-python train_federated.py --model cnn_lstm --method fedavg --clients 10 --rounds 30 --local-epochs 2 --client-missingness mixed --seed 42
-python train_federated.py --model cnn_lstm --method fedprox --clients 10 --rounds 30 --local-epochs 2 --client-missingness mixed --mu 0.01 --seed 42
+# federated learning (rounds, local epochs, mu and patience come from configs/default.yaml)
+python train_federated.py --model cnn_lstm --method fedavg --clients 35 --client-missingness full --seed 42
+python train_federated.py --model cnn_lstm --method fedprox --clients 35 --client-missingness full --seed 42
+python scripts/run_fl.py      # all 24 federated runs (4 models x 2 methods x 3 seeds), 4 at a time; skips finished runs
 python scripts/run_experiments.py --model cnn_lstm --seeds 42 43 44 --workers 4 --threads 3
 ```
 
@@ -256,12 +258,15 @@ The dashboard discovers runs by scanning `artifacts/runs/`. A configuration is s
 
 ## 10. Website and dashboard
 
-**Learning-journey website** (`python run_site.py`): landing page → main menu → a strictly linear journey whose
-progress bar fills as you scroll. *Beginner*: one animated topic page per subject (ML, CNN, SNN, CNN-LSTM, TCN,
-federated learning). *Intermediate*: interactive formulas (Maths of the Models), real trained-model comparisons
-(data, live inference, metrics, curves, confusion matrices, embeddings) and What-if pages (missing sensors with real
-results; missing/bad FL clients via a labelled simulation). *Advanced*: code map and an experiment builder that
-generates exact training commands. Every visual has an ⓘ guided tour and a `<->` button showing the live source code.
+**Learning-journey website (SensorDrop)** (`python run_site.py`): a one-screen home page with a live demo (a real
+checkpoint flips Jogging → Walking when the gyroscope is switched off), an optional six-question placement check that
+sets the starting level, and a journey map. Each stop is a short deck of steps (Back/Next or arrow keys) that is
+scaled to fit the screen, so pages do not scroll. *Beginner*: one animated page per subject (ML, CNN, SNN, CNN-LSTM,
+TCN, federated learning on our 35 training people). *Intermediate*: interactive formulas (Maths of the Models) and
+real trained-model comparisons (data, live inference, metrics, curves, confusion matrices, embeddings, missing
+sensors, centralized vs FedAvg vs FedProx). *Advanced*: code map and an experiment builder that generates exact
+training commands. Every visual has an ⓘ guided tour and a `<->` button that opens the live source code with a
+line-by-line explanation beside it. Two earlier simulated federated what-if pages are kept in `content_archive/`.
 Adding or editing pages and visuals: **[CONTENT_GUIDE.md](CONTENT_GUIDE.md)**. Frontend development needs Node.js 20+
 (`cd web && npm install && npm run dev`); everyone else uses the committed build.
 

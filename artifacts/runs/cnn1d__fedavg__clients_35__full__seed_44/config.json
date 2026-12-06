@@ -1,0 +1,152 @@
+{
+  "spec": {
+    "model": "cnn1d",
+    "method": "fedavg",
+    "clients": 35,
+    "missingness": "full",
+    "seed": 44,
+    "variant": "standard"
+  },
+  "run_id": "cnn1d__fedavg__clients_35__full__seed_44",
+  "smoke": false,
+  "model": {
+    "model_id": "cnn1d",
+    "display_name": "1D CNN",
+    "hparams": {
+      "conv_channels": [
+        32,
+        64
+      ],
+      "kernel_size": 5,
+      "pool_size": 2,
+      "dropout": 0.2
+    }
+  },
+  "training": {
+    "optimizer": "adam",
+    "lr": 0.001,
+    "weight_decay": 0.0,
+    "batch_size": 64,
+    "max_epochs": 50,
+    "patience": 8,
+    "class_weighted": false,
+    "modality_dropout": 0.0,
+    "grad_clip": 5.0,
+    "eval_batch_size": 512
+  },
+  "federated": {
+    "method": "fedavg",
+    "rounds": 100,
+    "local_epochs": 2,
+    "mu": 0.0,
+    "client_fraction": 1.0,
+    "patience_rounds": 20
+  },
+  "data": {
+    "window_len": 100,
+    "channels": 6,
+    "split": {
+      "seed": 42,
+      "rule": "Deterministic, coverage-aware subject split and FL client ordering.\n\nSplit rule: subjects whose 18 activities are all present as paired windows are eligible\nfor validation/test. Eligible subjects are shuffled with ``SPLIT_SEED``; the first 8 go to\nvalidation, the next 8 to test, and every remaining subject (including all subjects with\nincomplete coverage) goes to training. The split is frozen in ``configs/subject_split.json``.",
+      "train": [
+        0,
+        1,
+        2,
+        3,
+        6,
+        7,
+        9,
+        10,
+        11,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        21,
+        23,
+        24,
+        25,
+        29,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        48,
+        49
+      ],
+      "val": [
+        4,
+        5,
+        8,
+        26,
+        28,
+        31,
+        33,
+        50
+      ],
+      "test": [
+        12,
+        20,
+        22,
+        27,
+        30,
+        32,
+        46,
+        47
+      ],
+      "incomplete_coverage_subjects": [
+        7,
+        9,
+        16,
+        18,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        49
+      ],
+      "activities_covered": {
+        "train": 7,
+        "val": 7,
+        "test": 7
+      },
+      "windows": {
+        "train": 8372,
+        "val": 1962,
+        "test": 1960
+      }
+    },
+    "split_hash": "2651a49ff75b5f18",
+    "normalization_hash": "9389b34095f5af69",
+    "processed_dir": "C:\\Users\\ual-laptop\\fw2m\\data\\processed",
+    "model_selection": "best validation Macro-F1 (full sensors); test never used for selection"
+  },
+  "result": {
+    "best_round": 100,
+    "train_seconds": 191.52631330001168,
+    "bytes_per_model": 47004,
+    "total_comm_bytes": 329028000
+  },
+  "environment": {
+    "torch": "2.15.0+cpu",
+    "python": "3.12.10",
+    "device": "cpu",
+    "threads": 4
+  },
+  "created_utc": "2026-12-04T07:51:58+00:00"
+}
