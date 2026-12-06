@@ -379,8 +379,8 @@ button.chip:hover { transform: translateY(-1px); }
 
 /* ---------------- placement check */
 .check { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; padding: 14px clamp(16px, 4vw, 56px) 24px; gap: 10px; }
-.check-dots { display: flex; gap: 8px; }
-.check-dots .dot { width: 30px; height: 6px; border-radius: 4px; background: var(--bg-sunk); transition: background .3s; }
+.check-dots { display: flex; gap: 8px; min-width: 0; }
+.check-dots .dot { width: 30px; flex: 0 1 30px; min-width: 10px; height: 6px; border-radius: 4px; background: var(--bg-sunk); transition: background .3s; }
 .check-dots .dot.now { background: var(--accent); }
 .check-dots .dot.ok { background: var(--good); } .check-dots .dot.bad { background: var(--bad); }
 .check-card { align-self: center; justify-self: center; width: min(1040px, 100%); display: grid; grid-template-columns: 260px 1fr; gap: 28px; padding: 32px 36px; }
