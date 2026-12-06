@@ -1,0 +1,45 @@
+id: compare-models
+section: intermediate
+group: Comparison
+order: 130
+title: How the models stack up
+subtitle: Accuracy, size, speed, learning curves and the mistakes each model makes.
+blocks:
+  - type: text
+    md: |
+      A fair comparison means **everything except the architecture is identical**: the same data, the same people in
+      each split, the same normalisation, the same missing-sensor rules and the same metric. Each model is trained with
+      3 different random seeds and the bars show the mean (the thin lines are ± one standard deviation).
+  - type: visual
+    name: model-compare
+    tour:
+      - { target: metric, text: Switch the metric. The bars rise and fall to the new values. }
+      - { target: bars, text: "One bar per architecture, scored on the 8 unseen test people." }
+      - { target: fine, text: "The exact configuration being compared, including which seeds were used." }
+    code:
+      - { label: Results aggregation, path: src/evaluation/results.py, symbol: aggregate_seeds }
+      - { label: Metrics, path: src/evaluation/metrics.py, symbol: compute_metrics }
+  - type: text
+    md: |
+      **Reading the result:** the CNN-LSTM is clearly more accurate, while both models have a similar number of
+      weights (~170k). Switch to **Latency**: the SNN takes far longer per window on a CPU because it steps through
+      every time step sequentially. On neuromorphic hardware the picture flips, and SNNs can be orders of magnitude
+      more energy efficient. Accuracy isn't the only axis that matters.
+  - type: visual
+    name: training-curves
+    tour:
+      - { target: metric, text: Switch between the validation score and the losses. }
+      - { target: chart, text: "Each line is one model learning over epochs. Training stops early once validation stops improving (patience)." }
+    code:
+      - { label: Centralized training loop, path: src/training/trainer.py, symbol: fit_centralized }
+  - type: visual
+    name: confusion-matrix
+    tour:
+      - { target: model, text: Switch models and the cells fade to the new values. }
+      - { target: matrix, text: "Rows are the true activity, columns the predicted one. A perfect model would show only the green diagonal." }
+      - { target: read, text: Red off-diagonal cells are confusions. Look for pairs like Walking and Stairs. }
+    code:
+      - { label: Confusion matrix computation, path: src/evaluation/metrics.py, symbol: compute_metrics }
+  - type: callout
+    tone: info
+    md: Walking vs. Stairs and Sitting vs. Standing are the classic confusions. They look alike from a single wrist, which is why a model's *mistakes* often teach you more than its headline score.

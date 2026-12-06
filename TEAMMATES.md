@@ -1,8 +1,11 @@
 # Adding your model (1D CNN, TCN, SNN) — step by step
 
-You only write **one file**: `src/models/plugins/<your_id>/plugin.py`. Everything else — data, windows, split,
-normalisation, missing-sensor rules, training loop, metrics, result files and the website — is shared and already
-works. Your model shows up everywhere automatically.
+You only write **one folder**: `src/models/plugins/<your_id>/` with `plugin.py` (the model) and `lesson.yaml` (its
+pages on the learning website). Everything else — data, windows, split, normalisation, missing-sensor rules, training
+loop, metrics, result files and the website — is shared and already works. Your model shows up everywhere automatically.
+
+> The `cnn1d/` and `tcn/` folders already contain a finished `lesson.yaml`: you only add `plugin.py` (and update the
+> lesson text if your architecture differs). Rules for lesson files: [CONTENT_GUIDE.md](CONTENT_GUIDE.md).
 
 | Teammate | Model | Folder / `MODEL_ID` |
 |---|---|---|
@@ -128,8 +131,10 @@ class TinyCNN(HARModelPlugin):
 
 ```bash
 python scripts/check_plugins.py
+python scripts/check_content.py      # your lesson.yaml pages
 python -m pytest -q
 ```
+* `check_content.py` must end with `OK`; it names the file, field and reason for any problem.
 * `check_plugins.py` must show your id as **`ok`**. If it says `contract_error` or `import_error`, the last line
   tells you why (e.g. `forward returned (2, 10), expected (2, 7)`).
 * `pytest` automatically runs `test_every_installed_plugin_trains_and_predicts[<your_id>]`, which checks the
@@ -150,10 +155,12 @@ For reference, the CNN-LSTM takes ~5 minutes per seed on a laptop CPU and gets 0
 ## 6. Look at it on the website
 
 ```bash
-streamlit run app.py
+python run_site.py          # learning-journey website, http://localhost:8000
 ```
-Your model appears in every **Model** dropdown: Inference, Robustness, Model Comparison (next to CNN-LSTM), and
-Plug-in Status (now "Installed").
+Your lesson pages appear in the Beginner (Models) and Intermediate (Maths of the Models) stages, and your trained
+runs appear in every Comparison visual, the live-inference page (including your `visualization_payload` in
+"Look inside the model") and the Advanced experiment builder. Results are read on every request: just refresh.
+The legacy dashboard (`streamlit run app.py`) still works too.
 
 ## 7. Upload your work
 
@@ -195,5 +202,6 @@ excludes the data, logs and generated tables.
 | Conv1d shape error | Transpose: `x.transpose(1, 2)` turns `[B,100,6]` into `[B,6,100]` |
 | `windows_X.npy not found` | Run `python scripts/preprocess.py --download` |
 | `FileNotFoundError` / path errors on Windows | Clone into a short path such as `C:\Users\<you>\525_Project` |
-| Model missing from the website | Restart `streamlit run app.py` after adding the plug-in |
+| Model missing from the website | Refresh the browser (website) or restart `streamlit run app.py` (legacy dashboard) |
+| Your lesson page is missing | Run `python scripts/check_content.py`: pages with errors are hidden until fixed |
 | Results don't change after editing your model | Re-run with `--overwrite`: `python scripts/run_prelim.py --model tcn --overwrite` |

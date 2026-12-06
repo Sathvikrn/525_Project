@@ -1,0 +1,56 @@
+id: whatif-missing-sensors
+section: intermediate
+group: What if…
+order: 210
+title: What if a sensor is missing?
+subtitle: Batteries die, sensors are switched off to save power, and cheap watches have no gyroscope.
+blocks:
+  - type: pros_cons
+    pros:
+      - Turning off the gyroscope saves a lot of battery, since it draws far more power than the accelerometer.
+      - Budget devices without a gyroscope are far more common, so a model that copes reaches more people.
+    cons:
+      - Every model loses accuracy when half of its input disappears.
+      - Models trained only with all sensors can **fail badly**, because they never learned to cope.
+  - type: text
+    md: |
+      **How we simulate it:** after normalisation, the channels of the missing sensor are set to **exactly zero**,
+      the same way for every model (`src/data/missing.py`). The models were trained with all sensors present, so this
+      is a surprise at test time. These are the **real results** from `robustness.json`, measured on the 8 unseen
+      test people.
+  - type: visual
+    name: robustness-chart
+    props: { toggles: true }
+    caption: "**Real results**, mean ± std over 3 seeds. Toggle the sensors to move between scenarios."
+    tour:
+      - { target: sensors, text: Switch sensors on and off. The highlighted group shows that scenario's results. }
+      - { target: bars, text: "Each colour is a model. Compare each model's height across the three groups." }
+      - { target: metric, text: "Retention shows what fraction of its full-sensor score a model keeps. 100% means no loss at all." }
+    code:
+      - { label: Shared missing-sensor engine, path: src/data/missing.py, symbol: scenario_mask }
+      - { label: Robustness evaluation, path: src/experiments/pipeline.py, symbol: evaluate_run }
+  - type: text
+    md: |
+      **Why does this happen?**
+
+      - **The CNN-LSTM leans on the gyroscope.** Wrist *rotation* separates activities such as dribbling, kicking
+        and stairs, so losing the gyroscope (accelerometer only) costs it more than losing the accelerometer.
+      - **The SNN collapses toward chance.** Its signed rate coding turns a zeroed sensor into *silence*: half of its
+        input neurons stop firing. Its hidden layers were tuned to a certain amount of input activity, so with half the
+        spikes gone many neurons never reach threshold and the output spike counts become uninformative.
+      - **Neither model was taught to cope.** They only ever saw complete data during training. That's the real
+        lesson: *a model can only be robust to situations it has seen.*
+  - type: callout
+    tone: tip
+    title: "How to fix it"
+    md: |
+      Train with **modality dropout**: randomly zero a sensor during training so the model learns to manage without it.
+      Our CLI supports this with `--modality-dropout 0.3` (try it in the Advanced section). The run is kept as a
+      separate *variant*, so it's never mixed into the fair architecture comparison.
+  - type: visual
+    name: live-inference
+    title: See it on a single window
+    props: { showInternals: false }
+    tour:
+      - { target: sensors, text: Turn one sensor off and watch each model's confidence shift. }
+      - { target: bars, text: The shaded column is the truth. Look for models whose top bar jumps to a wrong activity. }

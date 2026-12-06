@@ -1,0 +1,174 @@
+# Learning content that ships with the SNN plug-in (see CONTENT_GUIDE.md). The site builds the Beginner topic
+# page and the Intermediate maths page from this file automatically.
+pages:
+  # ------------------------------------------------------------------ Beginner
+  - id: snn
+    section: beginner
+    group: Models
+    order: 30
+    title: Spiking Neural Networks (SNN)
+    subtitle: Neural networks that talk in brief electrical pulses, the way the brain does.
+    layout: topic
+    pros:
+      - Very **energy efficient** on neuromorphic chips (e.g. Intel Loihi), because neurons only do work when a spike happens.
+      - Natural fit for **time-based** signals such as sensor streams, since time is built into how neurons behave.
+      - Closer to how biological brains compute, which makes them useful for neuroscience research.
+    cons:
+      - Harder to train, because a spike is an on/off event with no smooth gradient (we use a "surrogate" gradient trick).
+      - Usually less accurate than conventional networks on standard hardware today.
+      - Slow on ordinary CPUs/GPUs, which have to simulate every time step one after another.
+    description: |
+      In a normal neural network, every neuron outputs a number at every step. In a **spiking neural network** a
+      neuron instead keeps an internal charge called its **membrane potential**. It works like a bucket with a small
+      leak:
+
+      - each incoming **spike** pours a little water in (how much depends on the connection's weight),
+      - the water slowly **leaks** out over time,
+      - when the water reaches a **threshold**, the neuron **fires a spike** of its own and the level drops back down.
+
+      This model is called the **leaky integrate-and-fire (LIF)** neuron. Information is carried by *when* and *how
+      often* neurons spike, not by exact numbers.
+
+      Our smartwatch data is made of continuous numbers, so the SNN first converts them into spikes (**rate coding**):
+      a strong signal becomes a burst of frequent spikes and a weak one becomes rare spikes. The spikes pass through
+      layers of LIF neurons, and the activity whose output neuron fires most often over the 5-second window wins.
+    visual:
+      name: snn-neuron
+      caption: The same input spikes (yellow) drive both neurons. Change the input rate and compare the two potential traces.
+      tour:
+        - target: spikes
+          title: Input spikes
+          text: Yellow dots are spikes arriving from other neurons. Both neurons receive exactly the same spike train.
+        - target: bio
+          title: A biological neuron
+          text: Spikes travel along the dendrites to the cell body (soma), which charges up. If it charges enough, an action potential races down the axon.
+        - target: lif
+          title: The artificial LIF neuron
+          text: The LIF neuron copies this with one number, U[t]. Each input spike adds a weight to U, and U leaks a little every step.
+        - target: potential
+          title: Similar behaviour
+          text: Pink is the biological potential and purple the LIF potential. Both build up with input, leak away when input stops, and drop after firing.
+        - target: threshold
+          title: The threshold
+          text: Crossing the dashed line triggers an output spike. This all-or-nothing event is what makes the network "spiking".
+        - target: controls
+          title: Experiment
+          text: Raise the input rate and both neurons fire more often. Lower it and the leak wins, so they barely fire.
+      code:
+        - label: LIF dynamics (our SNN)
+          path: src/models/plugins/snn/plugin.py
+          symbol: SNN._run
+        - label: Rate-coding encoder
+          path: src/models/plugins/snn/plugin.py
+          symbol: SNN.encode
+    details: |
+      **Where it's used:** low-power always-on sensing (keyword spotting, gesture detection), event cameras, robotics,
+      brain-computer interfaces and neuromorphic research chips. A smartwatch is a natural target: it must recognise
+      activities all day on a tiny battery.
+
+      **Our SNN:** 12 input neurons (a "+" and a "−" neuron for each of the 6 sensor channels) feed three hidden
+      layers of 512, 256 and 128 LIF neurons, then 7 output neurons, one per activity.
+
+      **Limits we found:** with all sensors available it recognises activities well above chance, but it trails the
+      CNN-LSTM. It is also much more fragile when a sensor is missing, which the *What if…* pages explore. On a CPU
+      it is also slow, because it simulates all 100 time steps sequentially; the energy advantage only appears on
+      neuromorphic hardware.
+    visual_description: |
+      **Left:** a stylised biological neuron. Spikes travel along its dendrites into the soma, which glows brighter as
+      it charges and fires an action potential down the axon when it crosses threshold. **Right:** the artificial LIF
+      neuron that our SNN is built from, receiving the same spikes.
+
+      **Bottom:** both membrane potentials over time. The biological trace has the characteristic tall spike followed by
+      a dip (the refractory period); the LIF trace is simpler (it rises, leaks, and drops by the threshold amount after
+      each spike), but follows the same rhythm. That resemblance is the core idea of an SNN.
+
+  # ------------------------------------------------------------------ Intermediate · maths
+  - id: maths-snn
+    section: intermediate
+    group: Maths of the Models
+    order: 30
+    title: "The maths of SNNs"
+    subtitle: Leaky integrate-and-fire neurons, rate coding, surrogate gradients and spike-count decoding.
+    blocks:
+      - type: text
+        md: |
+          An SNN is defined by three pieces of maths: how numbers become spikes (**encoding**), how neurons turn input
+          spikes into output spikes (**dynamics**), and how output spikes become a prediction (**decoding**). Each
+          formula below is exactly what `src/models/plugins/snn/plugin.py` computes. Hover the symbols or press ⓘ.
+      - type: formula
+        title: Rate coding (encoder)
+        tex: |
+          p^{+}_{c}[t] = \frac{\min(\max(\v{x}{x_c[t]}, 0), \v{c}{c})}{\v{c}{c}}, \qquad
+          \v{s}{S^{in}_c[t]} \sim \mathrm{Bernoulli}\big(\v{p}{p^{+}_{c}[t]}\big)
+        md: |
+          The "−" neuron uses $-x_c[t]$ instead. So a channel at $+2$ fires the "+" neuron with probability $2/3$ (with $c = 3$),
+          and a **missing (zeroed) sensor produces no spikes at all**.
+        variables:
+          - { symbol: 'x_c[t]', id: x, meaning: Normalised sensor value of channel $c$ at time step $t$ (z-score), kind: input, range: 'mostly −3 … 3' }
+          - { symbol: 'c', id: c, meaning: Clip value; inputs beyond $\pm c$ fire at the maximum rate, kind: hyperparameter, range: '3.0 (ours)' }
+          - { symbol: 'p^{+}_c[t]', id: p, meaning: Firing probability of the "+" input neuron, kind: computed, range: '0 … 1' }
+          - { symbol: 'S^{in}_c[t]', id: s, meaning: 'Input spike: 1 if the coin flip fires, else 0', kind: computed, range: '{0, 1}' }
+        code:
+          - { label: SNN.encode, path: src/models/plugins/snn/plugin.py, symbol: SNN.encode }
+        visual:
+          name: rate-coding
+          tour:
+            - { target: controls, text: "Switch between signed and unsigned coding, change the clip value, or simulate a missing sensor." }
+            - { target: signal, text: "The normalised input signal x. The dashed line is +c: anything above it fires at the maximum rate." }
+            - { target: probability, text: "Each value becomes a firing probability p between 0 and 1." }
+            - { target: spikes, text: "A coin flip with probability p decides each spike. Dense spikes mean a strong signal." }
+      - type: formula
+        title: Leaky integrate-and-fire neuron (dynamics)
+        tex: |
+          \v{u}{U[t]} = \v{beta}{\beta}\,\v{uprev}{U[t-1]} + \v{w}{W}\,\v{sin}{S^{in}[t]} - \v{sout}{S^{out}[t-1]}\,\v{theta}{\theta},
+          \qquad \v{sout}{S^{out}[t]} = \begin{cases}1 & U[t] > \theta\\ 0 & \text{otherwise}\end{cases}
+        md: |
+          Three forces act on the membrane: it **leaks** ($\beta < 1$ shrinks it every step), it **integrates** weighted
+          input spikes, and it **resets** by subtracting $\theta$ after firing. Our plug-in uses $\theta = 1$ and applies the
+          weight matrix to a whole layer at once.
+        variables:
+          - { symbol: 'U[t]', id: u, meaning: Membrane potential at step $t$, kind: computed, range: 'around 0 … 1.5' }
+          - { symbol: '\beta', id: beta, meaning: 'Decay factor: the fraction of charge kept each step. Memory ≈ $1/(1-\beta)$ steps', kind: hyperparameter, range: '0.95 (ours) · typical 0.8 … 0.99' }
+          - { symbol: 'U[t-1]', id: uprev, meaning: Potential at the previous step, kind: computed }
+          - { symbol: 'W', id: w, meaning: Synaptic weights from the previous layer (a Linear layer), kind: learned, range: 'scaled ×3 at init (init_gain)' }
+          - { symbol: 'S^{in}[t]', id: sin, meaning: Spikes from the previous layer at step $t$, kind: input, range: '{0, 1}' }
+          - { symbol: 'S^{out}[t]', id: sout, meaning: Output spike of this neuron, kind: output, range: '{0, 1}' }
+          - { symbol: '\theta', id: theta, meaning: Firing threshold (also the amount subtracted on reset), kind: constant, range: '1.0' }
+        code:
+          - { label: LIF update loop, path: src/models/plugins/snn/plugin.py, symbol: SNN._run }
+        visual:
+          name: lif-sim
+          tour:
+            - { target: sliders, text: "Each slider is one symbol of the formula: β, θ, W and the input spike rate." }
+            - { target: input, text: The incoming spike train S_in. }
+            - { target: membrane, text: "U[t] climbs with each input spike, decays by β each step, and drops by θ after a spike (pink lines)." }
+            - { target: output, text: "The resulting output spikes. Their count is what the next layer, or the decoder, sees." }
+      - type: formula
+        title: Surrogate gradient (how it trains)
+        tex: |
+          \frac{\partial S}{\partial U} \approx \frac{1}{\big(\v{k}{k}\,|U - \theta| + 1\big)^2}
+        md: |
+          A spike is a step function, so its true derivative is zero everywhere (and infinite at the threshold), and
+          backpropagation would learn nothing. In the **backward pass only**, we pretend the step is a smooth "fast
+          sigmoid". The forward pass still produces real 0/1 spikes.
+        variables:
+          - { symbol: 'k', id: k, meaning: Slope of the surrogate. Larger means closer to the true step but harder to train, kind: hyperparameter, range: '25 (ours)' }
+          - { symbol: 'U - \theta', meaning: How far the membrane is from the threshold, kind: computed }
+        code:
+          - { label: _FastSigmoidSpike, path: src/models/plugins/snn/plugin.py, symbol: _FastSigmoidSpike }
+      - type: formula
+        title: Decoding spikes into a prediction
+        tex: |
+          \v{z}{z_k} = \v{lam}{\lambda} \cdot \frac{1}{K}\sum_{t=1}^{T\cdot K} \v{so}{S^{out}_k[t]}, \qquad \hat{y} = \arg\max_k z_k
+        md: The output neuron that fires most during the 5-second window decides the activity. The scaled counts are treated as logits for the softmax and cross-entropy loss.
+        variables:
+          - { symbol: 'z_k', id: z, meaning: Logit (score) for activity $k$, kind: output }
+          - { symbol: '\lambda', id: lam, meaning: Logit scale; a smaller value gives a gentler softmax, kind: hyperparameter, range: '0.2 (ours)' }
+          - { symbol: 'S^{out}_k[t]', id: so, meaning: Spike of output neuron $k$ at sub-step $t$, kind: computed }
+          - { symbol: 'K', meaning: Bernoulli sub-steps per sample (steps_per_sample), kind: hyperparameter, range: '1 (ours)' }
+          - { symbol: 'T', meaning: Time steps per window, kind: constant, range: '100 (5 s × 20 Hz)' }
+        code:
+          - { label: SNN.forward, path: src/models/plugins/snn/plugin.py, symbol: SNN.forward }
+      - type: callout
+        tone: tip
+        md: "**Connection to the concept:** the leak $\\beta$ is the SNN's memory. It lets a neuron combine spikes that arrive close together in time, which is how the network detects rhythms such as the stride frequency of walking versus jogging."

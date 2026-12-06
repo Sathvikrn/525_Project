@@ -1,0 +1,50 @@
+id: whatif-missing-clients
+section: intermediate
+group: What if…
+order: 220
+title: What if some clients don't show up?
+subtitle: In federated learning, devices go offline all the time.
+blocks:
+  - type: text
+    md: |
+      In a real federated system you can't count on every watch joining every round. Batteries run low, Wi-Fi drops,
+      and people take their watch off. Each round, the server averages whoever *did* respond.
+
+      There are two very different kinds of missing:
+
+      - **Random dropout:** a different random set of clients is missing each round. Over many rounds everyone still
+        contributes, so learning is mostly just *slower and noisier*.
+      - **Systematic dropout:** the *same* kind of client is always missing (for example, the people who jog are
+        always offline when training happens). The model never learns from them, so it fails on exactly their
+        activities, and **its average accuracy can hide this**.
+  - type: callout
+    tone: simulated
+    title: This is a simulation
+    md: |
+      We don't have real federated client-dropout runs yet, so the visual below runs a small, transparent **toy
+      federated learning simulation** in your browser: 10 clients, 3 classes, a simple linear model. The mechanics
+      (FedAvg weighted averaging, non-IID clients, rounds) are the real thing; only the data is made up. When real runs
+      are trained, the **Real results** tab fills in automatically.
+  - type: visual
+    name: fl-whatif
+    props: { scenario: dropout }
+    tour:
+      - { target: settings, text: "Set how often clients miss a round, and whether the misses are random or always the same clients." }
+      - { target: clients, text: "This round's clients: ⌚ online, 💤 offline. The coloured dot is the class each client mostly holds." }
+      - { target: map, text: "What the global model currently predicts across the input space. Dots are the test points." }
+      - { target: curve, text: "Accuracy per round. The dashed line is the no-dropout baseline." }
+      - { target: perclass, text: Per-class accuracy. Systematic dropout hits one class hard while the others look fine. }
+    code:
+      - { label: Simulator (this visual), path: web/src/visuals/flsim.ts }
+      - { label: Real FL engine, path: src/federated/engine.py, symbol: run_federated }
+      - { label: Real client sampling (client_fraction), path: src/federated/engine.py, symbol: FLConfig }
+  - type: text
+    md: |
+      **Experiments to try:**
+      1. Set dropout to **50% random**. The curve gets bumpier but still climbs close to the baseline.
+      2. Now switch to **the same (class C) clients drop**. Overall accuracy may only dip a little, but look at the
+         per-class bars: class C collapses. The shaded map shows class C's region being taken over by its neighbours.
+      3. Push random dropout to 90%. With only one client per round the model chases whichever client it last heard from.
+  - type: callout
+    tone: info
+    md: "**In our real engine** the `--client-fraction` option samples a random subset of clients each round, which is the random kind of dropout. A real systematic-dropout experiment would train federated runs with a variant tag like `dropout30`; such runs appear in the *Real results* tab automatically."

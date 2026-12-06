@@ -3,8 +3,8 @@
 ECE 425/525 Deep Learning Interactive Toolkit. A shared, model-agnostic pipeline that compares
 deep-learning architectures (CNN-LSTM, 1D CNN, TCN, SNN) for human activity recognition on the
 **real SIDDHA** dataset under **identical** data, subject split, normalisation, missing-sensor definitions
-and metrics, plus a Streamlit dashboard: models are trained offline, then the Inference page runs them live and the
-other pages read saved results.
+and metrics, plus an interactive **learning-journey website** (Beginner → Intermediate → Advanced) and the original
+Streamlit dashboard. Models are trained offline; both apps run them live for inference and read saved results elsewhere.
 
 **Current protocol (preliminary submission): smartwatch only (accelerometer + gyroscope, 6 channels),
 7 activities, centralized training.** The federated-learning engine (FedAvg / FedProx) is implemented and
@@ -73,7 +73,8 @@ data/raw/data.parquet ──► audit ──► watch only, 7 activities ──�
                                                                 │
           src/experiments/pipeline.py ─► artifacts/runs/<run_id>/ (checkpoint, history, metrics, robustness, ...)
                                                                 │
-                                   app.py (Streamlit, read-only)
+              run_site.py  →  server/ (FastAPI) + web/dist (React): learning-journey website (read-only)
+                                   app.py (legacy Streamlit dashboard, read-only)
 ```
 
 | Folder | Content |
@@ -85,7 +86,11 @@ data/raw/data.parquet ──► audit ──► watch only, 7 activities ──�
 | `src/federated/` | FedAvg + FedProx (implemented and tested; not used for the prelim) |
 | `src/evaluation/` | metrics (Macro-F1 primary), result collection / seed aggregation |
 | `src/experiments/` | `RunSpec` + exact run resolution, CLI parsing, end-to-end run pipeline |
-| `dashboard/` | one module per Streamlit page |
+| `server/` | FastAPI backend of the website: lesson loader/validator (`content.py`), live source viewer (`source.py`), data API (`data_api.py`) |
+| `web/` | React + TypeScript frontend (`src/`), committed production build (`dist/`), visual registry `src/visuals/registry.ts` |
+| `content/` | lesson pages (YAML) for Beginner / Intermediate / Advanced; model lessons live in `src/models/plugins/<id>/lesson.yaml` |
+| `site.yaml` | website title, creators, intro text |
+| `dashboard/` | legacy Streamlit dashboard (one module per page) |
 | `scripts/` | preprocessing, smoke test, experiment suite, embeddings, summaries, screenshots, plug-in check |
 | `tests/` | pytest suite (unit + real-data + dashboard) |
 
@@ -204,7 +209,11 @@ python evaluate_robustness.py --all
 python scripts/compute_embeddings.py --run-id cnn_lstm__centralized__clients_35__full__seed_42
 python scripts/summarize_results.py
 
-# dashboard
+# learning-journey website (http://localhost:8000)
+python run_site.py
+python scripts/check_content.py      # validate lesson pages
+
+# legacy dashboard
 streamlit run app.py
 
 # tests
@@ -245,7 +254,18 @@ artifacts/archive_18class_12ch/  earlier 18-activity, phone+watch results (not u
 The dashboard discovers runs by scanning `artifacts/runs/`. A configuration is shown only if a run whose stored
 `config.json` matches **every** field exists; otherwise the page says so and prints the exact training command.
 
-## 10. Dashboard pages
+## 10. Website and dashboard
+
+**Learning-journey website** (`python run_site.py`): landing page → main menu → a strictly linear journey whose
+progress bar fills as you scroll. *Beginner*: one animated topic page per subject (ML, CNN, SNN, CNN-LSTM, TCN,
+federated learning). *Intermediate*: interactive formulas (Maths of the Models), real trained-model comparisons
+(data, live inference, metrics, curves, confusion matrices, embeddings) and What-if pages (missing sensors with real
+results; missing/bad FL clients via a labelled simulation). *Advanced*: code map and an experiment builder that
+generates exact training commands. Every visual has an ⓘ guided tour and a `<->` button showing the live source code.
+Adding or editing pages and visuals: **[CONTENT_GUIDE.md](CONTENT_GUIDE.md)**. Frontend development needs Node.js 20+
+(`cd web && npm install && npm run dev`); everyone else uses the committed build.
+
+**Legacy Streamlit dashboard** (`streamlit run app.py`):
 
 Overview · Sensor Explorer (original signal vs model input after masking) · Inference (exact checkpoint, sensor
 toggles, full-sensor vs masked prediction, top-k probabilities, plug-in visualisations) · Federated Learning Results ·
@@ -263,7 +283,8 @@ Full walkthrough with git commands: [TEAMMATES.md](TEAMMATES.md). Short version:
 4. Optional: `extract_embedding(x) -> [B,D]`; `compute_loss(...)`; `visualization_payload(x)`; `DEFAULT_TRAINING = {"lr": ...}`.
 5. `python scripts/check_plugins.py` and `python -m pytest -q`.
 6. Train the prelim protocol (3 seeds + results table): `python scripts/run_prelim.py --model tcn`.
-7. Restart `streamlit run app.py`.
+7. Add `lesson.yaml` next to `plugin.py` (copy `_template/lesson.yaml`) for the model's Beginner and Maths pages; check with `python scripts/check_content.py` ([CONTENT_GUIDE.md](CONTENT_GUIDE.md)).
+8. Refresh `python run_site.py` (or restart `streamlit run app.py` for the legacy dashboard).
 
 No edits to the dashboard, data pipeline, training/FL engine, metrics, missing-sensor engine or result storage are
 needed (the test `test_dropin_plugin_works_through_shared_trainers` proves this with a dummy plug-in loaded from outside `src/`).

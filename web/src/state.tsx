@@ -1,0 +1,89 @@
+// Global state: theme, the journey (ordered pages), reading progress and the linear unlock rule.
+//
+// Rule (strictly linear): a page is open if it is the first page, if it was visited before, or if the page
+// right before it has been read. A page counts as "read" once the reader scrolls to its end.
+// Progress lives in localStorage, so it survives reloads; "Reset progress" in the menu clears it.
+import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { cachedGet, Journey, PageSummary, Site } from "./api";
+
+const KEY = "hlj-progress-v1";
+type Saved = { visited: string[]; read: string[] };
+
+function loadSaved(): Saved {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || "{}");
+    return { visited: Array.isArray(s.visited) ? s.visited : [], read: Array.isArray(s.read) ? s.read : [] };
+  } catch { return { visited: [], read: [] }; }
+}
+function save(s: Saved) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private mode */ } }
+
+type Ctx = {
+  site: Site | null; journey: Journey | null; pages: PageSummary[]; loadError: string | null;
+  visited: Set<string>; read: Set<string>;
+  isUnlocked: (id: string) => boolean; markVisited: (id: string) => void; markRead: (id: string) => void;
+  reset: () => void; currentId: string | null; setCurrent: (id: string | null, frac?: number) => void;
+  scrollFrac: number; progress: number; theme: string; toggleTheme: () => void; nextUnread: PageSummary | null;
+};
+const AppCtx = createContext<Ctx | null>(null);
+
+export function AppProvider({ children }: { children: ReactNode }) {
+  const [site, setSite] = useState<Site | null>(null);
+  const [journey, setJourney] = useState<Journey | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [saved, setSaved] = useState<Saved>(loadSaved);
+  const [currentId, setCurrentId] = useState<string | null>(null);
+  const [scrollFrac, setScrollFrac] = useState(0);
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || "light");
+
+  useEffect(() => {
+    Promise.all([cachedGet<Site>("/api/site"), cachedGet<Journey>("/api/journey")])
+      .then(([s, j]) => { setSite(s); setJourney(j); })
+      .catch((e) => setLoadError(String(e.message ?? e)));
+  }, []);
+  useEffect(() => save(saved), [saved]);
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem("hlj-theme", theme); } catch { /* ignore */ }
+  }, [theme]);
+
+  const pages = useMemo(() => journey?.sections.flatMap((s) => s.pages) ?? [], [journey]);
+  const visited = useMemo(() => new Set(saved.visited), [saved.visited]);
+  const read = useMemo(() => new Set(saved.read), [saved.read]);
+
+  const isUnlocked = useCallback((id: string) => {
+    const i = pages.findIndex((p) => p.id === id);
+    if (i < 0) return false;
+    return i === 0 || visited.has(id) || read.has(pages[i - 1].id);
+  }, [pages, visited, read]);
+
+  const markVisited = useCallback((id: string) => setSaved((s) => s.visited.includes(id) ? s : { ...s, visited: [...s.visited, id] }), []);
+  const markRead = useCallback((id: string) => setSaved((s) => s.read.includes(id) ? s : { ...s, read: [...s.read, id] }), []);
+  const reset = useCallback(() => setSaved({ visited: [], read: [] }), []);
+  const setCurrent = useCallback((id: string | null, frac = 0) => { setCurrentId(id); setScrollFrac(frac); }, []);
+
+  // Overall progress: every page has equal weight; the current unread page contributes its scroll fraction.
+  const progress = useMemo(() => {
+    if (!pages.length) return 0;
+    let done = pages.filter((p) => read.has(p.id)).length;
+    if (currentId && !read.has(currentId)) done += Math.min(1, Math.max(0, scrollFrac));
+    return done / pages.length;
+  }, [pages, read, currentId, scrollFrac]);
+
+  const nextUnread = useMemo(() => pages.find((p) => !read.has(p.id)) ?? null, [pages, read]);
+
+  const value: Ctx = {
+    site, journey, pages, loadError, visited, read, isUnlocked, markVisited, markRead, reset, currentId, setCurrent,
+    scrollFrac, progress, theme, toggleTheme: () => setTheme((t) => (t === "dark" ? "light" : "dark")), nextUnread,
+  };
+  return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;
+}
+
+export function useApp(): Ctx {
+  const c = useContext(AppCtx);
+  if (!c) throw new Error("useApp outside AppProvider");
+  return c;
+}
+
+export const SECTION_COLOR: Record<string, string> = {
+  beginner: "var(--beginner)", intermediate: "var(--intermediate)", advanced: "var(--advanced)",
+};

@@ -1,0 +1,53 @@
+id: whatif-bad-clients
+section: intermediate
+group: What if…
+order: 230
+title: What if some clients are bad?
+subtitle: The server can't see the data, so it can't easily tell an honest update from a harmful one.
+blocks:
+  - type: text
+    md: |
+      Privacy has a flip side: since the server never sees the data, it has to **trust** the updates it receives. A
+      "bad" client might be:
+
+      - **Faulty:** a broken sensor or wrong labels (an honest mistake).
+      - **Malicious:** deliberately sending updates designed to damage the model (a *poisoning attack*).
+
+      Plain FedAvg takes a weighted **mean**, and a mean is easy to drag around: a single huge, reversed update can
+      cancel out everyone else.
+  - type: callout
+    tone: simulated
+    title: This is a simulation
+    md: The same transparent toy simulator as the previous page (10 clients, 3 classes, linear model). Pick how many clients are malicious, what they do, and how the server combines updates.
+  - type: visual
+    name: fl-whatif
+    props: { scenario: bad }
+    tour:
+      - { target: settings, text: "Choose the number of malicious clients (😈) and their attack." }
+      - { target: aggregator, text: "The defence: FedAvg's mean versus a coordinate-wise median, which ignores extreme values." }
+      - { target: clients, text: Malicious clients are outlined in red. They take part in every round. }
+      - { target: curve, text: Accuracy versus the honest baseline (dashed). }
+      - { target: map, text: "Watch the decision regions get scrambled by the attack, and recover with the median." }
+    code:
+      - { label: Simulator (this visual), path: web/src/visuals/flsim.ts }
+      - { label: Real FedAvg (mean), path: src/federated/aggregation.py, symbol: fedavg_aggregate }
+  - type: formula
+    title: Mean vs. median aggregation
+    tex: |
+      \text{mean: } \v{wg}{w_j} = \sum_k \frac{n_k}{n}\, w_{k,j} \qquad\qquad
+      \text{median: } w_j = \operatorname{median}_k\, \v{wkj}{w_{k,j}}
+    md: The median of each weight is unaffected by a few extreme values, as long as fewer than half the clients are malicious. The price is that it ignores how much data each client has and learns a little more slowly when everyone is honest.
+    variables:
+      - { symbol: 'w_j', id: wg, meaning: The $j$-th weight of the new global model, kind: output }
+      - { symbol: 'w_{k,j}', id: wkj, meaning: The $j$-th weight sent by client $k$, kind: input }
+  - type: text
+    md: |
+      **Experiments to try:**
+      1. **2 malicious clients, reversed ×4 updates, FedAvg.** Two out of ten is enough to wreck the model.
+      2. Switch the aggregator to **robust median**. Most of the damage disappears.
+      3. Try **train on wrong labels** with 4 clients. It is subtler: the model is pulled toward confusing the classes.
+      4. Set malicious clients to 0 with the median aggregator and compare with the baseline. Robustness has a small
+         cost even when everyone is honest.
+  - type: callout
+    tone: info
+    md: "**Our real engine uses plain FedAvg/FedProx**, which assume honest clients. Robust aggregation (median, trimmed mean, Krum) would be a natural extension: it's a change to `src/federated/aggregation.py` only. Real runs tagged `badclients<k>` would appear in the *Real results* tab."

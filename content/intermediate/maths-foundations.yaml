@@ -1,0 +1,73 @@
+id: maths-foundations
+section: intermediate
+group: Maths of the Models
+order: 10
+title: The maths every model shares
+subtitle: Neurons, probabilities, loss, learning, and how we score the result.
+blocks:
+  - type: text
+    md: |
+      Welcome to the Intermediate stage. Every architecture you met in Beginner, whether CNN, CNN-LSTM, TCN or SNN,
+      ends the same way: it produces 7 numbers (**logits**), turns them into probabilities, measures how wrong they
+      are, and adjusts its weights. This page covers those shared formulas; the following pages cover what makes
+      each model *different*.
+
+      Every formula is interactive: **hover a symbol** to highlight its meaning, press **ⓘ** for the full variable
+      table, or press **<->** to jump to the line of our code that computes it.
+  - type: formula
+    title: An artificial neuron
+    tex: '\v{a}{a} = \v{phi}{\varphi}\Big(\sum_{i} \v{w}{w_i}\,\v{x}{x_i} + \v{b}{b}\Big)'
+    md: The basic building block. CNN kernels, LSTM gates and SNN synapses are all variations of this weighted sum.
+    variables:
+      - { symbol: 'x_i', id: x, meaning: Inputs (sensor values or the previous layer's outputs), kind: input }
+      - { symbol: 'w_i', id: w, meaning: "Weights: the numbers training adjusts", kind: learned }
+      - { symbol: 'b', id: b, meaning: Bias (shifts the neuron's threshold), kind: learned }
+      - { symbol: '\varphi', id: phi, meaning: "Activation function (ReLU, sigmoid, tanh; for SNNs, the spike)", kind: constant }
+      - { symbol: 'a', id: a, meaning: The neuron's output (activation), kind: output }
+  - type: formula
+    title: Softmax and cross-entropy loss
+    tex: |
+      \v{p}{p_k} = \frac{e^{\v{z}{z_k}}}{\sum_{j=1}^{7} e^{z_j}}, \qquad
+      \v{l}{\mathcal{L}} = -\log \v{p}{p_{\v{y}{y}}}
+    md: Softmax turns any 7 numbers into probabilities that sum to 1. Cross-entropy then looks only at the probability given to the **true** activity $y$.
+    variables:
+      - { symbol: 'z_k', id: z, meaning: "Logit: the model's raw score for activity $k$", kind: computed, range: 'any real number' }
+      - { symbol: 'p_k', id: p, meaning: Predicted probability of activity $k$, kind: output, range: '0 … 1, sums to 1' }
+      - { symbol: 'y', id: y, meaning: The true activity label (0–6), kind: input }
+      - { symbol: '\mathcal{L}', id: l, meaning: "Loss: 0 when certain and right, large when confidently wrong", kind: computed, range: '0 … ∞ (≈1.95 when guessing 1/7)' }
+    code:
+      - { label: Default loss, path: src/models/base.py, symbol: HARModelPlugin.compute_loss }
+    visual:
+      name: softmax-ce
+      tour:
+        - { target: logits, text: Drag the raw scores (logits). Only their differences matter. }
+        - { target: probs, text: "Softmax turns them into probabilities; the highlighted column is the true activity." }
+        - { target: loss, text: "Cross-entropy is −log of the true activity's probability. Make the model confident and wrong to see it explode." }
+  - type: formula
+    title: Gradient descent
+    tex: '\v{w}{w} \leftarrow w - \v{eta}{\eta}\,\frac{\partial \v{l}{\mathcal{L}}}{\partial w}'
+    md: The gradient says which way is "uphill" for the loss, so every weight takes a small step the other way. Backpropagation computes this for all ~170,000 weights at once; our optimiser (Adam) is a refined version that adapts the step size per weight.
+    variables:
+      - { symbol: 'w', id: w, meaning: Any weight in the model, kind: learned }
+      - { symbol: '\eta', id: eta, meaning: Learning rate (step size), kind: hyperparameter, range: '0.001 (ours) · typical 1e-4 … 1e-2' }
+      - { symbol: '\partial\mathcal{L}/\partial w', id: l, meaning: "Gradient: how much the loss changes if $w$ changes", kind: computed }
+    code:
+      - { label: Training step, path: src/training/trainer.py, symbol: train_one_epoch }
+    visual:
+      name: gradient-descent
+      tour:
+        - { target: curve, text: "A made-up loss landscape for one weight. Real models have ~170,000 dimensions, but the idea is the same." }
+        - { target: ball, text: "The ball is the current weight; the orange dashed line is the slope (gradient)." }
+        - { target: lr, text: Too small and progress crawls. Too large and the ball overshoots and bounces. Try 0.2 and 3.0. }
+        - { target: trail, text: The trail shows every step taken. }
+  - type: formula
+    title: Macro-F1, the score we report
+    tex: |
+      \mathrm{F1}_k = \frac{2\,\v{prec}{P_k}\,\v{rec}{R_k}}{P_k + R_k}, \qquad
+      \text{Macro-F1} = \frac{1}{7}\sum_{k=1}^{7} \mathrm{F1}_k
+    md: Accuracy can look good while one activity is always missed. Macro-F1 averages a per-activity score, so **every activity counts equally**. It is the primary metric on every comparison page.
+    variables:
+      - { symbol: 'P_k', id: prec, meaning: "Precision: of the windows predicted as $k$, the fraction that really are $k$", kind: computed, range: '0 … 1' }
+      - { symbol: 'R_k', id: rec, meaning: "Recall: of the windows that really are $k$, the fraction found", kind: computed, range: '0 … 1' }
+    code:
+      - { label: compute_metrics, path: src/evaluation/metrics.py, symbol: compute_metrics }
