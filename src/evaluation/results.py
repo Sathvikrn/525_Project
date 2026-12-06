@@ -14,6 +14,22 @@ from src.utils import load_json
 SPEC_COLS = ["model", "method", "clients", "missingness", "variant"]
 
 
+def active_train_seconds(run_path: Path, wall_seconds: float | None) -> float | None:
+    """Training time without pauses: per-round/epoch times from the history, each capped at 5x the median.
+
+    The wall-clock total counts hours a laptop spent asleep (or suspended) mid-run; those show up as one huge step.
+    """
+    hist = run_path / "training_history.csv"
+    if not hist.exists():
+        return wall_seconds
+    h = pd.read_csv(hist)
+    col = next((c for c in ("round_seconds", "epoch_seconds") if c in h.columns), None)
+    if col is None or h[col].dropna().empty:
+        return wall_seconds
+    s = h[col].dropna().to_numpy(dtype=float)
+    return float(np.minimum(s, 5 * np.median(s)).sum())
+
+
 def collect_results(runs_dir: Path = RUNS_DIR, part: str = "test") -> pd.DataFrame:
     """One row per (run, scenario) with accuracy / macro metrics / drop / retention."""
     runs = list_runs(runs_dir)
@@ -25,6 +41,7 @@ def collect_results(runs_dir: Path = RUNS_DIR, part: str = "test") -> pd.DataFra
         rob = load_json(p / "robustness.json")[part]
         prof = load_json(p / "profile.json") if (p / "profile.json").exists() else {}
         met = load_json(p / "metrics.json")
+        secs = active_train_seconds(p, prof.get("train_seconds"))
         for sc, m in rob.items():
             rows.append({"run_id": r.run_id, "model": r.model, "method": r.method, "clients": r.clients,
                          "missingness": r.missingness, "seed": r.seed, "variant": r.variant,
@@ -34,7 +51,7 @@ def collect_results(runs_dir: Path = RUNS_DIR, part: str = "test") -> pd.DataFra
                          "f1_drop": m["f1_drop"], "retention": m["retention"],
                          "subject_f1_mean": m["per_subject_f1"]["mean"], "subject_f1_worst": m["per_subject_f1"]["worst"],
                          "client_holdout_f1_mean": met.get("client_local_holdout_f1", {}).get("mean"),
-                         "n_parameters": prof.get("n_parameters"), "train_seconds": prof.get("train_seconds")})
+                         "n_parameters": prof.get("n_parameters"), "train_seconds": secs})
     return pd.DataFrame(rows)
 
 

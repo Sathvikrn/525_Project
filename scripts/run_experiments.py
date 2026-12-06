@@ -66,7 +66,7 @@ def main() -> int:
     ap.add_argument("--seeds", type=int, nargs="+", default=[42])
     ap.add_argument("--clients", type=int, nargs="+", default=CLIENT_COUNTS)
     ap.add_argument("--methods", nargs="+", default=["centralized", "fedavg", "fedprox"])
-    ap.add_argument("--rounds", type=int, default=30)
+    ap.add_argument("--rounds", type=int, default=100)
     ap.add_argument("--local-epochs", type=int, default=2)
     ap.add_argument("--mu", type=float, default=0.01)
     ap.add_argument("--robust", type=float, default=None, help="also train modality-dropout variants with this p")

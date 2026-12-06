@@ -15,8 +15,8 @@ training:
   grad_clip: 5.0
 
 federated:
-  rounds: 30
+  rounds: 100
   local_epochs: 2
   mu: 0.01              # FedProx only
   client_fraction: 1.0
-  patience_rounds: 0    # 0 = always run all rounds
+  patience_rounds: 20   # stop after 20 rounds without a better validation Macro-F1 (0 = always run all rounds)

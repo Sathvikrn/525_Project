@@ -248,3 +248,7 @@ web/node_modules/
 # Processed watch+phone windows (~59 MB) are regenerated locally:
 #   python scripts/preprocess.py --download && python scripts/preprocess_watch_phone.py
 data/processed_watch_phone/
+# Federated training logs and the superseded 30-round federated runs (kept locally only)
+artifacts/fl_logs/
+artifacts/runs_fl30/
+artifacts/site_latency.json

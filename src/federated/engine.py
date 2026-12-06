@@ -22,11 +22,11 @@ from src.training.trainer import TrainConfig, class_weights_from, evaluate_array
 @dataclass
 class FLConfig:
     method: str = "fedavg"          # fedavg | fedprox
-    rounds: int = 30
+    rounds: int = 100
     local_epochs: int = 2
     mu: float = 0.0                 # FedProx proximal coefficient (ignored by FedAvg)
     client_fraction: float = 1.0    # fraction of clients sampled per round
-    patience_rounds: int = 0        # 0 = run all rounds
+    patience_rounds: int = 20       # 0 = run all rounds
 
     def to_dict(self) -> dict:
         return asdict(self)
