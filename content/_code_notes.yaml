@@ -1,0 +1,361 @@
+# Explanations shown on the right-hand side of the "<->" code popup.
+# Key: "<path>::<symbol>" (or just "<path>" for a whole file). The file name starts with "_" so it is not a page.
+#   summary: one or two sentences: what this code is for, in plain words.
+#   key:     short facts for the "Key details" box (shapes, defaults, what goes in and out).
+#   notes:   walkthrough steps. `match` is text from the FIRST line of the step (copied from the code, so the
+#            note follows the code if lines move). A step runs until the next step starts.
+# Code without an entry still gets automatic notes from its docstring and comments.
+
+"src/federated/aggregation.py::fedavg_aggregate":
+  summary: The server's whole job in FedAvg. It takes the models the watches trained and blends them into one,
+    giving each watch a say in proportion to how much data it has.
+  key:
+    - "In: one state_dict per client + its window count nₖ"
+    - "Out: the new global model, w = Σ (nₖ / n) · wₖ"
+    - "Averaged in float64, then cast back"
+  notes:
+    - match: "if not states:"
+      text: Guard rails. No clients, mismatched lists or zero total weight would silently produce garbage, so stop early.
+    - match: "coeffs = [w / total"
+      text: "Turn window counts into weights that sum to 1: a person with 300 windows counts twice as much as one with 150."
+    - match: "for k, ref in states[0].items():"
+      text: Go through every tensor in the model (each layer's weights and biases) by name.
+    - match: "if torch.is_floating_point(ref):"
+      text: "The actual FedAvg line: a weighted sum of that tensor across clients. float64 avoids rounding drift when 35 clients are added up."
+    - match: "else:"
+      text: Integer counters (BatchNorm's batch count) can't be averaged meaningfully, so take the largest one.
+
+"src/federated/aggregation.py::proximal_term":
+  summary: FedProx's only change to training. An extra penalty that grows when a watch's model wanders away from
+    the global model it received at the start of the round.
+  key:
+    - "Penalty = μ/2 · ‖w − w_global‖²"
+    - "Our μ = 0.01"
+    - "w_global is a frozen snapshot (no gradient)"
+  notes:
+    - match: "dev = next("
+      text: Start from zero on the same device as the model.
+    - match: "for name, p in model.named_parameters():"
+      text: "For every trainable weight, add the squared distance to the matching global weight. Big drift = big penalty."
+    - match: "return 0.5 * mu * sq"
+      text: "Scale by μ/2. With μ = 0 this is plain FedAvg; larger μ keeps clients closer together."
+
+"src/federated/engine.py::run_federated":
+  summary: The full federated training loop. Every round, each watch gets the current global model, trains on its own
+    windows, and sends weights back to be averaged. Raw data never leaves the client.
+  key:
+    - "Clients = our 35 training subjects"
+    - "Default: up to 100 rounds × 2 local epochs, stop after 20 without improvement"
+    - "Keeps the round with the best validation Macro-F1"
+    - "comm_bytes counts model down + up per client"
+  notes:
+    - match: "if fl.method not in"
+      text: Only FedAvg and FedProx are supported, and FedProx needs a positive μ.
+    - match: "worker = copy.deepcopy"
+      text: One reusable 'worker' model plays every client in turn. Each client also gets its own shuffled data loader.
+    - match: "for rnd in range(1, fl.rounds + 1):"
+      text: One round. With client_fraction = 1 every client takes part; a smaller fraction samples a random subset (clients dropping out).
+    - match: "global_state = copy.deepcopy"
+      text: Freeze the global model at the start of the round so every client starts from exactly the same weights.
+    - match: "for ci in selected:"
+      text: The client side. Load the global weights and train locally. For FedProx, snapshot the global weights and add the proximal penalty to the loss.
+    - match: "states.append("
+      text: "What 'travels': only the trained weights and the client's window count nₖ. No sensor data."
+    - match: "global_model.load_state_dict(fedavg_aggregate"
+      text: The server side. Average the client models into the new global model.
+    - match: "va = evaluate_arrays"
+      text: Score the new global model on the validation people and log the round (loss, F1, time, bytes sent).
+    - match: "improved = va["
+      text: Remember the best round so far. Optional early stopping if it stops improving for patience_rounds.
+    - match: "global_model.load_state_dict(best_state)"
+      text: Return the best round's model, not just the last one.
+
+"src/federated/engine.py::FLConfig":
+  summary: The knobs of federated training, in one place.
+  key:
+    - "rounds 100 · local_epochs 2 · patience_rounds 20 (configs/default.yaml)"
+    - "mu 0.01 for FedProx"
+    - "client_fraction 1.0 = all 35 every round"
+
+"src/data/missing.py::channel_mask":
+  summary: How a missing sensor is simulated. Build a mask of six 1s and 0s, one per channel, and multiply the window by it.
+  key:
+    - "Channels: acc x,y,z · gyro x,y,z"
+    - "Gyro missing → [1,1,1,0,0,0]"
+    - "Shape stays [100, 6] for every model"
+  notes:
+    - match: "unknown = set(available)"
+      text: Reject sensor names the project doesn't know.
+    - match: "m = np.zeros(NUM_CHANNELS"
+      text: Start with every channel switched off.
+    - match: "for mod in available:"
+      text: Switch on the three channels of each sensor that is still working.
+
+"src/data/normalization.py::normalize":
+  summary: Put every channel on the same scale so no sensor dominates just because its numbers are bigger.
+  key:
+    - "x' = (x − mean) / std, per channel"
+    - "mean/std come from training people only"
+
+"server/data_api.py::infer":
+  summary: What runs when you flip a sensor toggle on this site. It loads the real checkpoint, masks the switched-off
+    sensors and returns the probability of each activity.
+  key:
+    - "Request: run_id, window idx, available sensors"
+    - "Response: 7 probabilities + predicted and true label"
+    - "Models are cached in memory after the first call"
+  notes:
+    - match: "s = store()"
+      text: Open the preprocessed windows and find the trained run on disk.
+    - match: "mask = channel_mask"
+      text: Turn the sensor toggles into a channel mask.
+    - match: "raw = s.raw("
+      text: "Normalise the window exactly as in training, then zero the missing channels: input [1, 100, 6]."
+    - match: "with _lock:"
+      text: Run the model with gradients off. Internals (payload) are only computed when you open the model-internals view.
+    - match: "return _clean("
+      text: Send back probabilities, the predicted class and the true class.
+
+"src/models/plugins/cnn_lstm/plugin.py::CNNLSTM.__init__":
+  summary: Builds the CNN-LSTM. Convolutions spot short motion patterns; an LSTM then reads them in order to follow how the movement unfolds.
+  key:
+    - "Conv channels 64 → 128, kernel 5"
+    - "LSTM hidden 128, 1 layer"
+    - "176,455 parameters"
+  notes:
+    - match: "layers, c_in = [], self.in_channels"
+      text: "Stack Conv1d → BatchNorm → ReLU blocks. padding = kernel // 2 keeps all 100 time steps."
+    - match: "self.conv_dropout"
+      text: Dropout between the CNN and the LSTM to reduce overfitting.
+    - match: "self.lstm = nn.LSTM("
+      text: The LSTM reads the 128 conv features one time step at a time and keeps a memory of what came before.
+    - match: "self.embed_dim"
+      text: The size of the final summary vector (128). This is what the embedding map on the site plots.
+    - match: "self.head_dropout"
+      text: The classifier turns the summary vector into 7 activity scores (logits).
+
+"src/models/plugins/cnn_lstm/plugin.py::CNNLSTM._features":
+  summary: The forward pass up to the summary vector, step by step with tensor shapes.
+  key:
+    - "x: [B, 100, 6]"
+    - "conv out: [B, 128, 100]"
+    - "LSTM out: [B, 100, 128] → embedding [B, 128]"
+  notes:
+    - match: "f = self.cnn(x.transpose(1, 2))"
+      text: "Conv1d wants channels before time, so swap to [B, 6, 100] and run the conv blocks → [B, 128, 100]."
+    - match: "seq, (h_n, _) = self.lstm("
+      text: "Swap back to time-first and feed the LSTM. seq holds every step's output; h_n is the final memory."
+    - match: "if self.hparams["
+      text: "The last hidden state summarises the whole 5 seconds (both directions if bidirectional)."
+
+"src/models/plugins/cnn_lstm/plugin.py::CNNLSTM.forward":
+  summary: The whole model in two lines. Get the summary vector, then classify it.
+  key:
+    - "[B, 100, 6] → logits [B, 7]"
+    - "Softmax is applied later, not here"
+
+"src/models/plugins/cnn1d/plugin.py::ActivityCNN.__init__":
+  summary: Anthony's 1D CNN. Two convolution layers learn motion patterns, then global average pooling squeezes the
+    whole window into one feature vector.
+  key:
+    - "Conv channels from conv_channels, kernel 5"
+    - "MaxPool halves time: 100 → 50"
+    - "11,751 parameters"
+  notes:
+    - match: "if len(channels) != 2:"
+      text: Check the settings make sense (two conv layers, odd kernel so 'same' padding works).
+    - match: "self.features = nn.Sequential("
+      text: "Conv → ReLU → MaxPool (halves the time axis) → Conv → ReLU → average over all time steps."
+    - match: "self.classifier = nn.Sequential("
+      text: Flatten, dropout, and one linear layer to 7 activity scores.
+
+"src/models/plugins/cnn1d/plugin.py::ActivityCNN.forward":
+  summary: Swap to channels-first for Conv1d, extract features, classify.
+  key:
+    - "[B, 100, 6] → [B, 6, 100] → logits [B, 7]"
+
+"src/models/plugins/tcn/plugin.py::ActivityTCN.__init__":
+  summary: Anthony's TCN. A stack of causal convolutions whose gaps (dilations) double each layer, so the last layer
+    can see the whole window with very few weights.
+  key:
+    - "Dilations 1, 2, 4, 8, 16 · kernel 3"
+    - "16 channels · 7,591 parameters"
+    - "Receptive field 1 + 2·(3−1)·31 = 125 ≥ 100 steps"
+  notes:
+    - match: "blocks = []"
+      text: One TemporalBlock per dilation. Each block has two causal convs plus a residual shortcut.
+    - match: "self.features = nn.Sequential(*blocks)"
+      text: Chain the blocks. Early blocks see a few steps; later ones see far back in time.
+    - match: "self.classifier = nn.Sequential("
+      text: Average over time, then one linear layer to 7 scores.
+    - match: "self.receptive_field = ("
+      text: How many past time steps the final feature can see. 125 covers the whole 100-step window.
+
+"src/models/plugins/tcn/plugin.py::TemporalBlock":
+  summary: The TCN's building block. Two dilated causal convolutions with a residual shortcut around them.
+  key:
+    - "Causal: only looks at the past"
+    - "Residual: output = ReLU(f(x) + x)"
+  notes:
+    - match: "self.network = nn.Sequential("
+      text: Conv → ReLU → Dropout, twice, with the same dilation.
+    - match: "self.residual = ("
+      text: A shortcut so the block only has to learn a correction. A 1×1 conv fixes the channel count when it changes.
+    - match: "def forward(self, x):"
+      text: Add the shortcut to the conv output, then ReLU.
+
+"src/models/plugins/snn/plugin.py::SNN.encode":
+  summary: Turns sensor numbers into spikes (rate coding). Bigger values make a neuron more likely to fire on each tick.
+  key:
+    - "[B, 100, 6] → spikes [100·K, B, 12]"
+    - "signed: separate + and − neurons (6 → 12)"
+    - "Fixed random seed at evaluation"
+  notes:
+    - match: "if h["
+      text: "Map each value to a firing probability in [0, 1]. Signed mode gives positive and negative values their own neurons."
+    - match: "prob = prob.transpose"
+      text: Time goes first, and each sample is repeated K times (sub-steps).
+    - match: "gen = None"
+      text: Draw the spikes. During evaluation the random seed is fixed so the same window always gives the same answer.
+
+"src/models/plugins/snn/plugin.py::SNN._run":
+  summary: The spiking network itself. Each layer's neurons leak, integrate input current and fire when they cross a threshold.
+  key:
+    - "Layers 512 → 256 → 128 → 7"
+    - "mem = β·mem + input − reset"
+    - "Fires when mem > 1"
+  notes:
+    - match: "spikes_in = self.encode(x)"
+      text: Encode the window as spikes and work out the per-sub-step leak β.
+    - match: "for fc in self.fcs:"
+      text: For each layer, compute the input current for every time step at once (fast).
+    - match: "for cur_t in cur.unbind(0):"
+      text: "Then step through time: leak, add current, subtract the spike from the last step (reset), and fire if above threshold."
+    - match: "spk_seq = torch.stack(spk_t)"
+      text: This layer's spike train becomes the next layer's input. Keep a record for the raster plots.
+
+"src/models/plugins/snn/plugin.py::SNN.forward":
+  summary: The SNN's prediction is a spike count. The output neuron that fires most wins.
+  key:
+    - "[B, 100, 6] → logits [B, 7]"
+    - "logits = spike count × logit_scale"
+
+"src/models/plugins/snn/plugin.py::_FastSigmoidSpike":
+  summary: The trick that lets a spiking network learn. A spike is a hard 0/1 step (no slope), so the backward pass
+    pretends it was a smooth curve.
+  key:
+    - "Forward: spike = (mem − 1 > 0)"
+    - "Backward: 1 / (25·|u| + 1)²"
+  notes:
+    - match: "def forward(ctx, mem_minus_thr):"
+      text: Fire (1) when the membrane is above threshold, otherwise 0.
+    - match: "def backward(ctx, grad):"
+      text: Surrogate gradient. Largest near the threshold, fading away from it, so learning focuses on neurons that almost fired.
+
+"src/training/trainer.py::train_one_epoch":
+  summary: One pass over the training data. Predict, measure the loss, nudge the weights. Used by centralized training and by every FL client.
+  key:
+    - "loss = model loss (+ FedProx term)"
+    - "Gradient clipping at 5.0"
+  notes:
+    - match: "for xb, yb in loader:"
+      text: Take one batch of windows and labels.
+    - match: "if cfg.modality_dropout > 0:"
+      text: Optional augmentation that randomly hides a sensor during training (only for the 'robust' variants).
+    - match: "logits = model(xb)"
+      text: Forward pass and the model's own loss (cross-entropy by default).
+    - match: "if extra_loss is not None:"
+      text: FedProx plugs in here, adding its proximal penalty to the loss.
+    - match: "loss.backward()"
+      text: Backpropagate, clip large gradients, and update the weights.
+
+"src/training/trainer.py::fit_centralized":
+  summary: Centralized training. All training windows in one place, many epochs, stop when validation stops improving.
+  key:
+    - "Up to 50 epochs, patience 8 (defaults)"
+    - "Keeps the epoch with best validation Macro-F1"
+  notes:
+    - match: "for epoch in range("
+      text: One epoch = one train_one_epoch call, then a score on the validation people.
+    - match: "improved = va["
+      text: Keep a copy of the best model so far.
+    - match: "if bad >= cfg.patience:"
+      text: Early stopping. No improvement for `patience` epochs, so stop.
+
+"src/evaluation/metrics.py::compute_metrics":
+  summary: How every model is scored. Accuracy, plus Macro-F1, which treats every activity as equally important.
+  key:
+    - "Macro-F1 = average F1 over the 7 activities"
+    - "Also per-class scores and a confusion matrix"
+
+"src/models/base.py::HARModelPlugin.predict_proba":
+  summary: Turns a model's raw scores (logits) into probabilities that add up to 1, using softmax.
+  key:
+    - "p = softmax(logits)"
+
+"src/models/base.py::HARModelPlugin.compute_loss":
+  summary: The default training loss, cross-entropy. A model can override it (for example to add a spike-rate penalty).
+  key:
+    - "loss = cross_entropy(logits, targets)"
+
+"src/data/dataset.py::WindowStore":
+  summary: The one place every model gets its data from. It loads all 12,294 five-second windows once and hands out
+    normalised, masked batches for any split.
+  key:
+    - "X: [12294, 100, 6] (memory-mapped)"
+    - "Split 35 / 8 / 8 people, fixed for every model"
+  notes:
+    - match: "self.X = np.load("
+      text: Load windows, labels and metadata, plus the frozen subject split and normalisation stats.
+    - match: "def indices("
+      text: Pick windows by person and by role (train or local holdout).
+    - match: "def get("
+      text: "The standard recipe: normalise, then apply the sensor mask for the scenario."
+    - match: "def split_indices("
+      text: Shortcuts for the train / validation / test people.
+
+"src/models/base.py::HARModelPlugin":
+  summary: The contract every model signs. Follow it and the model shows up everywhere (training, FL, this site) with no other code changes.
+  key:
+    - "forward: [B, 100, 6] → logits [B, 7]"
+    - "Optional: embeddings, internals, custom loss"
+  notes:
+    - match: "MODEL_ID: str"
+      text: Name, description, author and default settings, read by the registry.
+    - match: "def __init__("
+      text: Stores the shared shape info and rejects unknown hyper-parameters early.
+    - match: "def forward("
+      text: The only method a model must write.
+    - match: "def predict_proba("
+      text: Shared helpers (probabilities, loss) so every model is used the same way.
+    - match: "def extract_embedding("
+      text: Optional extras that power the embedding map and the model-internals views.
+
+"src/experiments/pipeline.py::evaluate_run":
+  summary: Scores a trained run on validation and test people under every sensor scenario, then saves metrics, robustness and speed.
+  key:
+    - "Scenarios: full, accelerometer missing, gyroscope missing"
+    - "retention = F1(missing) / F1(full)"
+  notes:
+    - match: "for part in ("
+      text: For val and test, run the model once per sensor scenario on the same windows.
+    - match: "f_full = rob["
+      text: How much each scenario costs compared with full sensors.
+    - match: "assign = load_json("
+      text: Per-client check on each training person's held-out windows.
+    - match: "save_json(metrics"
+      text: Write the results files the site and the report read.
+
+"src/evaluation/results.py::aggregate_seeds":
+  summary: Combines the three seeds of the same experiment into a mean and standard deviation, which is what every table shows.
+  key:
+    - "Seeds 42, 43, 44"
+
+"src/data/missing.py::scenario_mask":
+  summary: Named sensor scenarios (full, accelerometer missing, gyroscope missing) turned into channel masks.
+
+"configs/default.yaml":
+  summary: Shared training settings for every model. Plug-ins and command-line flags can override them.
+  key:
+    - "Centralized: up to 50 epochs, patience 8"
+    - "Federated: up to 100 rounds × 2 local epochs, patience 20, μ = 0.01"

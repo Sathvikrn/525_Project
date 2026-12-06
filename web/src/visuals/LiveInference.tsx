@@ -13,7 +13,9 @@ type Infer = { probs: number[]; pred: number; true: number; activities: string[]
 export default function LiveInference({ showInternals = true }: VisualProps) {
   const cat = useCatalog();
   const idx = useWindowIndex();
-  const runsBy = useMemo(() => standardRuns(cat.runs), [cat.runs]);
+  const [method, setMethod] = useState("centralized");
+  const methods = useMemo(() => ["centralized", "fedavg", "fedprox"].filter((m) => Object.keys(standardRuns(cat.runs, m)).length), [cat.runs]);
+  const runsBy = useMemo(() => standardRuns(cat.runs, method), [cat.runs, method]);
   const modelIds = Object.keys(runsBy);
   const seeds = useMemo(() => [...new Set(Object.values(runsBy).flat().map((r) => r.seed))].sort(), [runsBy]);
   const [seed, setSeed] = useState(42);
@@ -24,7 +26,7 @@ export default function LiveInference({ showInternals = true }: VisualProps) {
   const [res, setRes] = useState<Record<string, Infer>>({});
   const [err, setErr] = useState<string | null>(null);
   const reqId = useRef(0);
-  const active = chosen ?? modelIds;
+  const active = (chosen ?? modelIds).filter((m) => runsBy[m]);
   const wid = windowId(idx.data, sel);
   const insp = inspect ?? active[active.length - 1] ?? null;
 
@@ -38,7 +40,7 @@ export default function LiveInference({ showInternals = true }: VisualProps) {
       return [m, out] as const;
     })).then((pairs) => { if (my === reqId.current) setRes(Object.fromEntries(pairs)); }, (e) => setErr(String(e.message ?? e)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wid, available.join(","), active.join(","), seed, insp]);
+  }, [wid, available.join(","), active.join(","), seed, insp, method]);
 
   if (cat.error) return <ErrorNote error={cat.error} />;
   if (cat.loading) return <Loading what="models" />;
@@ -56,6 +58,10 @@ export default function LiveInference({ showInternals = true }: VisualProps) {
               <span style={{ color: modelColor(cat.byId, m) }}>●</span> {modelName(cat.byId, m)}</button>;
           })}
         </div>
+        {methods.length > 1 && (
+          <div data-tour="method" title="How the model was trained"><Seg value={method} onChange={setMethod}
+            options={methods.map((m) => ({ value: m, label: m === "centralized" ? "Centralized" : m === "fedavg" ? "FedAvg" : "FedProx" }))} /></div>
+        )}
         {seeds.length > 1 && <label className="field">Seed<select value={seed} onChange={(e) => setSeed(Number(e.target.value))}>{seeds.map((s) => <option key={s}>{s}</option>)}</select></label>}
         <SensorToggles constants={cat.constants} available={available} setAvailable={setAvailable} />
       </div>

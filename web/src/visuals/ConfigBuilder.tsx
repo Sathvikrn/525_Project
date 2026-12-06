@@ -67,15 +67,16 @@ export default function ConfigBuilder(_: VisualProps) {
 
   if (cat.error) return <ErrorNote error={cat.error} />;
   if (cat.loading || !mi) return <Loading what="models" />;
-  const prior = (cat.runs ?? []).filter((r) => r.model === mi.id && r.profile?.train_seconds);
+  const prior = (cat.runs ?? []).filter((r) => r.model === mi.id && r.method === method && r.profile?.train_seconds);
   const avgSec = prior.length ? prior.reduce((a, r) => a + (r.profile!.train_seconds ?? 0), 0) / prior.length : null;
   const num = (k: string, label: string, step = "any") => (
     <label className="field" key={k}>{label}<input type="number" step={step} value={String(t[k] ?? "")} onChange={(e) => setT({ ...t, [k]: Number(e.target.value) })} /></label>
   );
   const copy = (s: string, key: string) => { navigator.clipboard?.writeText(s); setCopied(key); setTimeout(() => setCopied(null), 1200); };
-  const grid = { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 12, marginBottom: 18 } as const;
+  const grid = { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(130px, 1fr))", gap: 12, marginBottom: 18 } as const;
   return (
-    <div>
+    <div className="cb-grid">
+      <div>
       <h4 style={{ margin: "0 0 8px" }}>1 · Model</h4>
       <div className="viz-controls" data-tour="model">
         <Seg value={mi.id} onChange={(v) => setModel(v)} options={installed.map((m) => ({ value: m.id, label: m.name }))} />
@@ -100,6 +101,8 @@ export default function ConfigBuilder(_: VisualProps) {
         {method === "centralized" ? <>{num("epochs", "max epochs", "1")}{num("patience", "early-stop patience", "1")}</>
           : <>{num("rounds", "FL rounds", "1")}{num("local_epochs", "local epochs", "1")}{num("client_fraction", "client fraction")}{method === "fedprox" && num("mu", "FedProx μ")}</>}
       </div>
+      </div>
+      <div>
       <h4 style={{ margin: "0 0 8px" }}>4 · Run it on your machine</h4>
       {err && <ErrorNote error={err} />}
       {out && (
@@ -110,14 +113,15 @@ export default function ConfigBuilder(_: VisualProps) {
           <div className="viz-stats" style={{ marginTop: 12 }}>
             <div className="viz-stat"><span className="v" style={{ fontSize: "1rem", fontFamily: "var(--mono)" }}>{out.run_id}</span><span className="l">run id (results folder in artifacts/runs/)</span></div>
           </div>
-          {out.already_trained && <div className="callout tip" style={{ marginBottom: 10 }}><span className="ico">✅</span><div>This exact configuration is already trained. It's in the Comparison pages, and the CLI will skip it unless you add <code>--overwrite</code>.</div></div>}
+          {out.already_trained && <div className="callout tip" style={{ marginBottom: 10 }}><span className="ico">✅</span><div>Already trained: it's in the Comparison pages, and the CLI skips it unless you add <code>--overwrite</code>.</div></div>}
           {out.variant !== "standard" && <div className="callout info" style={{ marginBottom: 10 }}><span className="ico">💡</span><div>Because you changed settings, the run gets its own variant tag <code>{out.variant}</code>, so it never overwrites the fair baseline. Non-standard variants are kept out of the fair architecture comparison.</div></div>}
           <div className="callout warning"><span className="ico">⏱️</span><div>
-            Training takes time. {avgSec ? <>Previous {mi.name} runs took about <b>{(avgSec / 60).toFixed(0)} min</b> each on the machine that trained them. </> : null}
-            Federated runs train every client every round and take longer. When it finishes, the robustness results are computed automatically; to recompute them run <code>{out.evaluate}</code>. Then refresh this site and your run is available to the Comparison visuals.
+            {avgSec ? <>Previous {mi.name} {method === "centralized" ? "centralized" : method === "fedavg" ? "FedAvg" : "FedProx"} runs took about <b>{(avgSec / 60).toFixed(0)} min</b> each on a laptop CPU. </> : "Training takes a while. "}
+            Robustness results are computed when it finishes (or run <code>{out.evaluate}</code>); refresh this site to see your run in the Comparison pages.
           </div></div>
         </div>
       )}
+      </div>
     </div>
   );
 }

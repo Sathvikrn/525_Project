@@ -16,19 +16,32 @@ if str(ROOT) not in sys.path:
 
 from fastapi import FastAPI, HTTPException  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
+from fastapi.middleware.gzip import GZipMiddleware  # noqa: E402
 from fastapi.responses import FileResponse  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 
 from server import data_api  # noqa: E402
 from server.content import journey, load_content, load_site  # noqa: E402
-from server.source import SourceError, extract_source  # noqa: E402
+from server.source import SourceError, explain, extract_source  # noqa: E402
 
 DIST = ROOT / "web" / "dist"
 
 app = FastAPI(title="HAR Learning Journey", docs_url="/api/docs", openapi_url="/api/openapi.json")
+app.add_middleware(GZipMiddleware, minimum_size=2048)
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                    allow_methods=["*"], allow_headers=["*"])
 app.include_router(data_api.router)
+
+
+@app.on_event("startup")
+def _warm() -> None:
+    # Load data, content and one model per architecture in the background, so the first click is fast.
+    import threading
+
+    def run() -> None:
+        load_content()
+        data_api.warm_up()
+    threading.Thread(target=run, daemon=True).start()
 
 
 @app.get("/api/site")
@@ -58,6 +71,7 @@ def source(path: str, symbol: str | None = None) -> dict:
         raise HTTPException(404, str(e)) from None
     repo = (load_site().get("repo_url") or "").rstrip("/")
     out["url"] = f"{repo}/{out['path']}#L{out['start_line']}-L{out['end_line']}" if repo else None
+    out["explain"] = explain(out["path"], symbol, out["code"], out["language"], out["start_line"], out["end_line"])
     return out
 
 

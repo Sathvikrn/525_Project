@@ -80,3 +80,71 @@ def extract_source(rel: str, symbol: str | None = None) -> dict:
         raise SourceError(f"symbols are not supported for {p.suffix} files")
     return {"path": p.relative_to(ROOT).as_posix(), "symbol": symbol, "language": LANG[p.suffix],
             "start_line": start, "end_line": end, "code": "\n".join(lines[start - 1:end])}
+
+
+# ---------------------------------------------------------------- explanations for the split code view
+NOTES_FILE = ROOT / "content" / "_code_notes.yaml"
+
+
+def _load_notes() -> dict:
+    import yaml
+    try:
+        return yaml.safe_load(NOTES_FILE.read_text(encoding="utf-8")) or {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _auto_explain(code: str, language: str, start: int) -> dict:
+    """Fallback when there is no curated entry: docstring as the summary, comment blocks as walkthrough steps."""
+    lines = code.splitlines()
+    summary = ""
+    if language == "python":
+        m = re.search(r'"""(.*?)(?:"""|$)', code, re.S)
+        if m:
+            summary = " ".join(m.group(1).strip().split("\n\n")[0].split())
+    cmt = "#" if language in ("python", "yaml") else "//"
+    notes, i = [], 0
+    while i < len(lines):
+        s = lines[i].strip()
+        if s.startswith(cmt) and not s.startswith(cmt + " #region") and not s.startswith(cmt + " ----"):
+            j, text = i, []
+            while j < len(lines) and lines[j].strip().startswith(cmt):
+                text.append(lines[j].strip()[len(cmt):].strip())
+                j += 1
+            notes.append({"start": start + i, "text": " ".join(t for t in text if t)})
+            i = j
+            continue
+        if cmt in lines[i] and not s.startswith(cmt) and len(lines[i].split(cmt, 1)[1].strip()) > 12 and '"' not in lines[i].split(cmt, 1)[1]:
+            notes.append({"start": start + i, "text": lines[i].split(cmt, 1)[1].strip(), "end": start + i})
+        i += 1
+    key = []
+    first = next((l.strip() for l in lines if l.strip().startswith(("def ", "class ", "async def ", "export function", "export default function", "function "))), None)
+    if first:
+        key.append(first.rstrip(":{ ")[:110])
+    for shape in dict.fromkeys(re.findall(r"\[B,\s*[^\]]{1,24}\]", code)):
+        key.append(f"shape {shape}")
+    return {"summary": summary, "key": key[:5], "notes": notes, "curated": False}
+
+
+def explain(path: str, symbol: str | None, code: str, language: str, start: int, end: int) -> dict:
+    entry = _load_notes().get(f"{path}::{symbol}" if symbol else path)
+    if not entry:
+        out = _auto_explain(code, language, start)
+    else:
+        lines = code.splitlines()
+        notes, last = [], -1
+        for n in entry.get("notes") or []:
+            want = str(n.get("match") or "\0")
+            # Search after the previous step first, so repeated text (e.g. "else:") lands in order.
+            order = list(range(last + 1, len(lines))) + list(range(0, last + 1))
+            hit = next((k for k in order if want in lines[k] and all(start + k != x["start"] for x in notes)), None)
+            if hit is not None:
+                notes.append({"start": start + hit, "text": n.get("text", "")})
+                last = hit
+        out = {"summary": entry.get("summary", ""), "key": list(entry.get("key") or []), "notes": notes, "curated": True}
+    # Each step runs until the line before the next one (explicit "end" wins).
+    out["notes"].sort(key=lambda n: n["start"])
+    for k, n in enumerate(out["notes"]):
+        nxt = out["notes"][k + 1]["start"] - 1 if k + 1 < len(out["notes"]) else end
+        n.setdefault("end", max(n["start"], nxt))
+    return out

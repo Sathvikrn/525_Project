@@ -38,8 +38,8 @@ pages:
         - { target: output, title: Feature map, text: "Each sum becomes one output value. Big values mean this part of the signal looks like the kernel's pattern." }
         - { target: controls, title: Experiment, text: Switch kernels to see how the same signal produces completely different feature maps. }
       code:
-        - { label: Conv1D layers (CNN part of CNN-LSTM), path: src/models/plugins/cnn_lstm/plugin.py, symbol: CNNLSTM.__init__ }
-        - { label: Plug-in template (start your 1D CNN here), path: src/models/plugins/_template/plugin.py }
+        - { label: Our 1D CNN, path: src/models/plugins/cnn1d/plugin.py, symbol: ActivityCNN.__init__ }
+        - { label: Its forward pass, path: src/models/plugins/cnn1d/plugin.py, symbol: ActivityCNN.forward }
     details: |
       **Where it's used:** image recognition (2D convolutions), audio, ECG and EEG analysis, and wearable activity
       recognition. 1D CNNs are a strong, cheap baseline for sensor data.
@@ -79,7 +79,7 @@ pages:
           - { symbol: 'k', meaning: Kernel size, kind: hyperparameter, range: '5 in our CNN-LSTM · typical 3 … 9' }
           - { symbol: 'C', meaning: Number of input channels, kind: constant, range: '6 in the first layer' }
         code:
-          - { label: nn.Conv1d in the CNN-LSTM, path: src/models/plugins/cnn_lstm/plugin.py, symbol: CNNLSTM.__init__ }
+          - { label: nn.Conv1d in our 1D CNN, path: src/models/plugins/cnn1d/plugin.py, symbol: ActivityCNN.__init__ }
         visual:
           name: conv-calc
           tour:

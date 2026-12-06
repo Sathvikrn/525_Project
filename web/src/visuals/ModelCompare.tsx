@@ -19,7 +19,7 @@ export default function ModelCompare({ defaultMetric = "macro_f1" }: VisualProps
   const rows = useMemo(() => (res.data?.rows ?? []).filter((r) => r.variant === "standard" && r.scenario === "full"), [res.data]);
   const methods = [...new Set(rows.map((r) => r.method))];
   const [method, setMethod] = useState<string | null>(null);
-  const m = method ?? methods[0];
+  const m = method ?? (methods.includes("centralized") ? "centralized" : methods[0]);
   const sel = rows.filter((r) => r.method === m);
   const clients = Math.max(0, ...sel.map((r) => r.clients));
   const view = sel.filter((r) => r.clients === clients && r.missingness === "full");

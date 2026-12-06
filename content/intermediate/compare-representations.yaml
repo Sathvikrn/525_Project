@@ -27,4 +27,4 @@ blocks:
       which is where the next section starts.
   - type: callout
     tone: info
-    md: "Embeddings are computed offline with `python scripts/compute_embeddings.py --run-id <run>`. At the time of writing, only the CNN-LSTM seed 42 run has them, so add more runs to see the SNN's view."
+    md: "Embeddings are computed offline with `python scripts/compute_embeddings.py --run-id <run>`. All twelve centralized runs (four models × three seeds) have them."

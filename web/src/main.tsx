@@ -4,6 +4,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router-dom";
 import TopBar from "./components/TopBar";
+import Check from "./pages/Check";
 import Hub from "./pages/Hub";
 import Landing from "./pages/Landing";
 import LessonPage from "./pages/LessonPage";
@@ -19,6 +20,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Landing />} />
+          <Route path="/check" element={<Check />} />
           <Route element={<JourneyLayout />}>
             <Route path="/journey" element={<Hub />} />
             <Route path="/learn/:pageId" element={<LessonPage />} />

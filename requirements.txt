@@ -11,3 +11,6 @@ huggingface_hub==2.3.0
 umap-learn==0.5.12
 tabulate==0.10.0
 pytest==9.2.0
+fastapi==0.165.1
+uvicorn==0.54.0
+httpx==0.29.0

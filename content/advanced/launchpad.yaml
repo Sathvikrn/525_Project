@@ -12,7 +12,7 @@ blocks:
 
       **One important thing first: training takes time.** The website never trains models itself; it only *reads*
       results that were trained beforehand. Our centralized runs took roughly **4–6 minutes each** on the machine
-      that trained them; a federated run trains every client in every round (35 clients × 30 rounds by default) and
+      that trained them; a federated run trains every client in every round (35 clients × up to 100 rounds by default) and
       takes **many times longer**. So the workflow is:
 
       1. **Choose** what to change (a hyper-parameter, the training method, the number of clients…)

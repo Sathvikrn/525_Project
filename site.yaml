@@ -1,16 +1,15 @@
 # Learning-journey website settings. Edit freely; the site reloads this on every request.
-title: "Federated Spiking Networks for Wearable Activity Recognition"
+title: "SensorDrop"
 creators:
-  - "Creator Name 1"
-  - "Creator Name 2"
-  - "Creator Name 3"
+  - "Sathvik Nookala"
+  - "Anthony Wilson"
+  - "Colin Benites"
 course: "ECE 425/525 Deep Learning"
 description: >
-  This site is an interactive journey that develops your understanding of machine learning,
-  with a focus on Spiking Neural Networks (SNNs) and Federated Learning. You start with the
-  big ideas and friendly animations, move on to the mathematics that drives each model and
-  experiment with our trained models on real smartwatch data, and finish with everything you
-  need to change the code and train models on your own machine.
+  Which activity-recognition model can you still trust when a smartwatch loses a sensor, and can
+  it learn from many people without collecting their data? An interactive journey through four
+  real models (1D CNN, CNN-LSTM, TCN and a spiking network), trained centralized and with
+  federated learning on real SIDDHA wrist data.
 # Optional: base URL of the repository (e.g. https://github.com/<org>/<repo>/blob/main).
 # When set, every "<->" code view gets an "Open on GitHub" link.
 repo_url: ""

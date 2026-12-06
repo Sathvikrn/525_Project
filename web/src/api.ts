@@ -40,7 +40,12 @@ export type Constants = {
   channels: string[]; modalities: Record<string, { label: string; channels: number[] }>; activities: string[];
   client_counts: number[]; sampling_hz: number; window_len: number; scenarios: { id: string; label: string }[]; methods: string[];
 };
-export type SourceResult = { path: string; symbol: string | null; language: string; start_line: number; end_line: number; code: string; url: string | null };
+export type CodeNote = { start: number; end: number; text: string };
+export type Explain = { summary: string; key: string[]; notes: CodeNote[]; curated: boolean };
+export type SourceResult = {
+  path: string; symbol: string | null; language: string; start_line: number; end_line: number; code: string; url: string | null;
+  explain?: Explain;
+};
 
 export async function api<T>(path: string, body?: unknown): Promise<T> {
   const r = await fetch(path, body === undefined ? undefined : {

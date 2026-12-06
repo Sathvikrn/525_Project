@@ -24,7 +24,7 @@ from src.constants import (CHANNELS, CLIENT_COUNTS, EXPECTED_MODEL_SLOTS, IDX_TO
                            RUNS_DIR, SAMPLING_HZ, WINDOW_LEN)
 from src.data.missing import SCENARIO_LABELS, SCENARIOS, channel_mask
 from src.data.normalization import normalize
-from src.evaluation.results import aggregate_seeds, collect_results
+from src.evaluation.results import active_train_seconds, aggregate_seeds, collect_results
 from src.experiments.runs import METHODS, RunSpec, list_runs
 from src.models.registry import discover, plugin_status
 from src.utils import load_json
@@ -70,7 +70,7 @@ def store():
         return None
 
 
-@lru_cache(maxsize=8)
+@lru_cache(maxsize=24)
 def _model(run_path: str, mtime: float):
     from src.experiments.pipeline import load_checkpoint
     torch.set_num_threads(2)
@@ -119,22 +119,52 @@ def models() -> list[dict]:
     return out
 
 
+def _profile(run_path: Path) -> dict | None:
+    """profile.json with training time recomputed without pauses (laptop sleep inflates the wall-clock total)."""
+    f = run_path / "profile.json"
+    if not f.exists():
+        return None
+    prof = load_json(f)
+    if prof.get("train_seconds") is not None:
+        prof["train_seconds"] = active_train_seconds(run_path, prof["train_seconds"])
+    return prof
+
+
 @router.get("/runs")
 def runs() -> list[dict]:
     df = list_runs(runs_dir())
     out = []
     for r in df.itertuples():
-        prof_p = Path(r.path) / "profile.json"
         out.append(_clean({"run_id": r.run_id, "model": r.model, "method": r.method, "clients": r.clients,
                            "missingness": r.missingness, "seed": r.seed, "variant": r.variant,
                            "has_robustness": r.has_robustness, "has_embeddings": r.has_embeddings,
-                           "profile": load_json(prof_p) if prof_p.exists() else None}))
+                           "profile": _profile(Path(r.path))}))
     return out
+
+
+def _runs_key() -> tuple:
+    """Fingerprint of every evaluated run (name + results-file time), so caches refresh when a run lands."""
+    out = []
+    for d in sorted(runs_dir().iterdir()) if runs_dir().exists() else []:
+        f = d / "robustness.json"
+        out.append((d.name, f.stat().st_mtime_ns if f.exists() else 0))
+    return tuple(out)
+
+
+_RESULTS: dict = {"key": None, "val": None}
 
 
 @router.get("/results")
 def results() -> dict:
-    """Seed-aggregated test metrics for every (configuration, sensor scenario)."""
+    """Seed-aggregated test metrics for every (configuration, sensor scenario). Cached until a run changes."""
+    key = _runs_key()
+    if _RESULTS["key"] != key:
+        _RESULTS["val"] = _results()
+        _RESULTS["key"] = key
+    return _RESULTS["val"]
+
+
+def _results() -> dict:
     df = collect_results(runs_dir(), "test")
     if df.empty:
         return {"rows": [], "split_hash": None}
@@ -161,7 +191,7 @@ def metrics(run_id: str) -> dict:
     p = _run_path(run_id)
     m = load_json(p / "metrics.json")
     rob = load_json(p / "robustness.json") if (p / "robustness.json").exists() else None
-    prof = load_json(p / "profile.json") if (p / "profile.json").exists() else None
+    prof = _profile(p)
     t = m["test"]
     return _clean({"test": {k: t[k] for k in ("accuracy", "macro_f1", "per_class", "confusion_matrix")},
                    "robustness": {s: {k: v[k] for k in ("accuracy", "macro_f1", "retention")}
@@ -214,18 +244,42 @@ def infer(req: InferRequest) -> dict:
         raise HTTPException(503, "processed windows not found")
     p = _run_path(req.run_id)
     try:
-        mask = channel_mask(req.available)
+        channel_mask(req.available)
     except ValueError as e:
         raise HTTPException(400, str(e)) from None
-    raw = s.raw([req.idx])
+    if not 0 <= req.idx < len(s.meta):
+        raise HTTPException(404, "window index out of range")
+    # Same request again (e.g. toggling a sensor back on) is answered from memory.
+    return _infer_cached(str(p), (p / "checkpoint.pt").stat().st_mtime, req.idx, tuple(sorted(req.available)), req.payload)
+
+
+@lru_cache(maxsize=512)
+def _infer_cached(run_path: str, mtime: float, idx: int, available: tuple, payload: bool) -> dict:
+    s = store()
+    mask = channel_mask(available)
+    raw = s.raw([idx])
     x = torch.from_numpy(normalize(raw, s.norm) * mask).float()
     with _lock:
-        model = _model(str(p), (p / "checkpoint.pt").stat().st_mtime)
+        model = _model(run_path, mtime)
         with torch.no_grad():
             probs = model.predict_proba(x)[0].numpy()
-        payload = model.visualization_payload(x) if req.payload else None
-    return _clean({"probs": probs, "pred": int(probs.argmax()), "true": int(s.y[req.idx]),
-                   "activities": IDX_TO_NAME, "payload": payload})
+        pl = model.visualization_payload(x) if payload else None
+    return _clean({"probs": probs, "pred": int(probs.argmax()), "true": int(s.y[idx]),
+                   "activities": IDX_TO_NAME, "payload": pl})
+
+
+def warm_up() -> None:
+    """Load the data and the seed-42 model of every architecture before the first visitor needs them."""
+    s = store()
+    if s is None:
+        return
+    for r in list_runs(runs_dir()).itertuples():
+        if r.seed == 42 and r.variant == "standard" and r.missingness == "full":
+            try:
+                _infer_cached(str(r.path), (Path(r.path) / "checkpoint.pt").stat().st_mtime, 2983,
+                              ("watch_acc", "watch_gyro"), False)
+            except Exception:  # noqa: BLE001 - warm-up is best effort
+                pass
 
 
 @router.get("/runs/{run_id}/embeddings")

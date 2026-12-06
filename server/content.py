@@ -313,7 +313,27 @@ def _raw_pages() -> tuple[list[tuple[dict, str, str | None]], list[dict]]:
     return found, errors
 
 
+_CACHE: dict = {"key": None, "rep": None}
+
+
+def _fingerprint() -> tuple:
+    """Modification times of everything a page depends on. Cheap to compute (a few ms), so editing any YAML,
+    plug-in or visual and refreshing the browser still shows the change immediately."""
+    roots = [(CONTENT_DIR, "*.yaml"), (ROOT / "src", "*.py"), (ROOT / "src", "*.yaml"), (ROOT / "web" / "src" / "visuals", "*.ts*")]
+    roots += [(d, "*.yaml") for d in _plugin_dirs()] + [(d, "*.py") for d in _plugin_dirs()]  # incl. extra plug-in dirs
+    files = [ROOT / "site.yaml"] + [f for r, pat in roots if r.exists() for f in r.rglob(pat)]
+    return tuple(sorted({(str(f), f.stat().st_mtime_ns) for f in files if f.exists()}))
+
+
 def load_content() -> ContentReport:
+    key = _fingerprint()
+    if _CACHE["key"] != key:
+        _CACHE["rep"] = _load_content()
+        _CACHE["key"] = key
+    return _CACHE["rep"]
+
+
+def _load_content() -> ContentReport:
     site = load_site()
     sections = [s["id"] for s in site["sections"]]
     visuals = visual_names()

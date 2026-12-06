@@ -1,18 +1,21 @@
 // Global state: theme, the journey (ordered pages), reading progress and the linear unlock rule.
 //
-// Rule (strictly linear): a page is open if it is the first page, if it was visited before, or if the page
-// right before it has been read. A page counts as "read" once the reader scrolls to its end.
+// Rule: a page is open if it is the first page, if it was visited before, or if the page right before it has been
+// read. The placement check can move the start line: every page in an earlier level is open (optional review) and
+// the first page of the placed level is open. A page counts as "read" once the reader reaches its last step.
 // Progress lives in localStorage, so it survives reloads; "Reset progress" in the menu clears it.
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { cachedGet, Journey, PageSummary, Site } from "./api";
 
 const KEY = "hlj-progress-v1";
-type Saved = { visited: string[]; read: string[] };
+export type Level = "beginner" | "intermediate" | "advanced";
+type Saved = { visited: string[]; read: string[]; placement?: Level | null; score?: number | null };
 
 function loadSaved(): Saved {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || "{}");
-    return { visited: Array.isArray(s.visited) ? s.visited : [], read: Array.isArray(s.read) ? s.read : [] };
+    return { visited: Array.isArray(s.visited) ? s.visited : [], read: Array.isArray(s.read) ? s.read : [],
+      placement: s.placement ?? null, score: typeof s.score === "number" ? s.score : null };
   } catch { return { visited: [], read: [] }; }
 }
 function save(s: Saved) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private mode */ } }
@@ -21,7 +24,8 @@ type Ctx = {
   site: Site | null; journey: Journey | null; pages: PageSummary[]; loadError: string | null;
   visited: Set<string>; read: Set<string>;
   isUnlocked: (id: string) => boolean; markVisited: (id: string) => void; markRead: (id: string) => void;
-  reset: () => void; currentId: string | null; setCurrent: (id: string | null, frac?: number) => void;
+  reset: () => void; placement: Level | null; score: number | null; setPlacement: (l: Level, score: number | null) => void;
+  sectionOf: (id: string) => number; currentId: string | null; setCurrent: (id: string | null, frac?: number) => void;
   scrollFrac: number; progress: number; theme: string; toggleTheme: () => void; nextUnread: PageSummary | null;
 };
 const AppCtx = createContext<Ctx | null>(null);
@@ -50,29 +54,43 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const visited = useMemo(() => new Set(saved.visited), [saved.visited]);
   const read = useMemo(() => new Set(saved.read), [saved.read]);
 
+  const sectionIds = useMemo(() => journey?.sections.map((s) => s.id) ?? [], [journey]);
+  const sectionOf = useCallback((id: string) => {
+    const p = pages.find((x) => x.id === id);
+    return p ? sectionIds.indexOf(p.section) : -1;
+  }, [pages, sectionIds]);
+  const placedIdx = saved.placement ? Math.max(0, sectionIds.indexOf(saved.placement)) : 0;
   const isUnlocked = useCallback((id: string) => {
     const i = pages.findIndex((p) => p.id === id);
     if (i < 0) return false;
-    return i === 0 || visited.has(id) || read.has(pages[i - 1].id);
-  }, [pages, visited, read]);
+    if (i === 0 || visited.has(id) || read.has(pages[i - 1].id)) return true;
+    const si = sectionIds.indexOf(pages[i].section);
+    if (si < placedIdx) return true;
+    return si === placedIdx && pages[i - 1].section !== pages[i].section;
+  }, [pages, visited, read, sectionIds, placedIdx]);
 
   const markVisited = useCallback((id: string) => setSaved((s) => s.visited.includes(id) ? s : { ...s, visited: [...s.visited, id] }), []);
   const markRead = useCallback((id: string) => setSaved((s) => s.read.includes(id) ? s : { ...s, read: [...s.read, id] }), []);
-  const reset = useCallback(() => setSaved({ visited: [], read: [] }), []);
+  const reset = useCallback(() => setSaved({ visited: [], read: [], placement: null, score: null }), []);
+  const setPlacement = useCallback((l: Level, score: number | null) => setSaved((s) => ({ ...s, placement: l, score })), []);
   const setCurrent = useCallback((id: string | null, frac = 0) => { setCurrentId(id); setScrollFrac(frac); }, []);
 
   // Overall progress: every page has equal weight; the current unread page contributes its scroll fraction.
   const progress = useMemo(() => {
     if (!pages.length) return 0;
-    let done = pages.filter((p) => read.has(p.id)).length;
+    // Levels below the placement count as done: the reader proved they know them.
+    let done = pages.filter((p) => read.has(p.id) || sectionIds.indexOf(p.section) < placedIdx).length;
     if (currentId && !read.has(currentId)) done += Math.min(1, Math.max(0, scrollFrac));
     return done / pages.length;
-  }, [pages, read, currentId, scrollFrac]);
+  }, [pages, read, currentId, scrollFrac, sectionIds, placedIdx]);
 
-  const nextUnread = useMemo(() => pages.find((p) => !read.has(p.id)) ?? null, [pages, read]);
+  // Where to continue: the first unread page at or after the placed level.
+  const nextUnread = useMemo(() => pages.find((p) => !read.has(p.id) && sectionIds.indexOf(p.section) >= placedIdx)
+    ?? pages.find((p) => !read.has(p.id)) ?? null, [pages, read, sectionIds, placedIdx]);
 
   const value: Ctx = {
     site, journey, pages, loadError, visited, read, isUnlocked, markVisited, markRead, reset, currentId, setCurrent,
+    placement: saved.placement ?? null, score: saved.score ?? null, setPlacement, sectionOf,
     scrollFrac, progress, theme, toggleTheme: () => setTheme((t) => (t === "dark" ? "light" : "dark")), nextUnread,
   };
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;

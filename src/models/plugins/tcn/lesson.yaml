@@ -39,8 +39,8 @@ pages:
         - { target: toggle, title: Compare, text: Switch to no dilation. The same 4 layers now see only 5 inputs. }
         - { target: causal, title: Causal, text: Inputs to the right of the chosen output (the future) are never used. }
       code:
-        - { label: Plug-in template (start your TCN here), path: src/models/plugins/_template/plugin.py }
-        - { label: Model contract every TCN must follow, path: src/models/base.py, symbol: HARModelPlugin }
+        - { label: Our TCN, path: src/models/plugins/tcn/plugin.py, symbol: ActivityTCN.__init__ }
+        - { label: Temporal block, path: src/models/plugins/tcn/plugin.py, symbol: TemporalBlock }
     details: |
       **Where it's used:** audio generation (WaveNet introduced dilated causal convolutions), sequence forecasting,
       and activity recognition. TCNs often match or beat LSTMs on sequence tasks while training faster.
@@ -76,7 +76,7 @@ pages:
           - { symbol: 'k', id: k, meaning: Kernel size, kind: hyperparameter, range: '2 … 7' }
           - { symbol: 'd', id: d, meaning: Dilation of this layer, kind: hyperparameter, range: '1, 2, 4, 8, … (doubling)' }
         code:
-          - { label: Plug-in template, path: src/models/plugins/_template/plugin.py }
+          - { label: Receptive field in our TCN, path: src/models/plugins/tcn/plugin.py, symbol: ActivityTCN.__init__ }
       - type: formula
         title: Receptive field
         tex: |

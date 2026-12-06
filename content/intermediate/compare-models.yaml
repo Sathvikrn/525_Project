@@ -21,10 +21,11 @@ blocks:
       - { label: Metrics, path: src/evaluation/metrics.py, symbol: compute_metrics }
   - type: text
     md: |
-      **Reading the result:** the CNN-LSTM is clearly more accurate, while both models have a similar number of
-      weights (~170k). Switch to **Latency**: the SNN takes far longer per window on a CPU because it steps through
-      every time step sequentially. On neuromorphic hardware the picture flips, and SNNs can be orders of magnitude
-      more energy efficient. Accuracy isn't the only axis that matters.
+      **Reading the result:** the CNN-LSTM is the most accurate, and the TCN and 1D CNN come close with a small
+      fraction of its weights (about 7.6k and 11.8k against 176k). Switch to **Latency**: the SNN is the slowest per
+      window on a CPU because it steps through every time step in turn. SNNs are designed for neuromorphic chips,
+      where they are expected to use less energy, but we did not measure energy here. Accuracy isn't the only axis
+      that matters.
   - type: visual
     name: training-curves
     tour:

@@ -1,0 +1,42 @@
+id: compare-federated
+section: intermediate
+group: Comparison
+order: 135
+title: Does privacy cost accuracy?
+subtitle: The same four models, trained centralized, with FedAvg and with FedProx. Real runs only.
+blocks:
+  - type: text
+    md: |
+      Everything is held fixed except **where training happens**: same models, same 35 training people (one client
+      each), same 8 test people, same metric. Federated runs use up to **100 rounds × 2 local epochs** (stopping after 20 rounds without improvement) and three seeds each.
+
+      Switch the scenario to see whether federated models handle a **missing sensor** better or worse.
+  - type: visual
+    name: fl-results
+    tour:
+      - { target: scenario, text: "All sensors, or one sensor missing at test time. The same masks as everywhere else on the site." }
+      - { target: bars, text: "Grey is centralized, purple FedAvg, teal FedProx. Thin lines are ± one standard deviation over seeds." }
+      - { target: curves, text: "Pick a model to see how its federated global model improved round by round." }
+    code:
+      - { label: One federated round, path: src/federated/engine.py, symbol: run_federated }
+      - { label: FedProx penalty, path: src/federated/aggregation.py, symbol: proximal_term }
+      - { label: Scoring every scenario, path: src/experiments/pipeline.py, symbol: evaluate_run }
+  - type: text
+    md: |
+      **What we found**
+      - **Privacy costs some accuracy, and how much depends on the model.** With all sensors, the CNN-LSTM and 1D CNN
+        lose about 6–7 points of Macro-F1 when trained federated. The TCN loses about 16.
+      - **The SNN is the exception.** Its federated runs score slightly *higher* than its centralized ones (0.71 vs
+        0.70). Its centralized training stopped at a 60-epoch cap, so the many federated rounds may simply have given it
+        more training.
+      - **FedProx ≈ FedAvg here.** With μ = 0.01 the pull toward the global model is gentle, and the two bars sit within
+        about a point of each other for every model.
+      - **A missing accelerometer hurts federated models more.** Without it, the CNN-LSTM, 1D CNN and TCN federated
+        models score well below their centralized twins. The SNN collapses to about 0.13 either way. Losing the
+        gyroscope is a different story: the federated models hold up about as well, and the TCN and SNN even do better.
+      - **Some curves are still rising.** Most 1D CNN, TCN and SNN runs found their best round after round 85, so more
+        rounds would likely help them. The CNN-LSTM levelled off earlier. Going from 30 to 100 rounds gained 3 points
+        (CNN-LSTM) to 7 points (1D CNN).
+  - type: callout
+    tone: info
+    md: "Try a federated model yourself: on *Try the trained models*, switch **Centralized** to **FedAvg** and turn the gyroscope off."

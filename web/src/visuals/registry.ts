@@ -13,6 +13,7 @@ export const VISUALS: Record<string, VisualEntry> = {
   "snn-neuron": { title: "Biological neuron vs. spiking (LIF) neuron", source: "web/src/visuals/SnnNeuron.tsx", component: lazy(() => import("./SnnNeuron")) },
   "cnn-lstm": { title: "Convolutions feed an LSTM memory", source: "web/src/visuals/CnnLstm.tsx", component: lazy(() => import("./CnnLstm")) },
   "tcn-dilation": { title: "Dilated causal convolutions", source: "web/src/visuals/TcnDilation.tsx", component: lazy(() => import("./TcnDilation")) },
+  "fl-wrists": { title: "35 people, one model, no shared data", source: "web/src/visuals/FlWrists.tsx", component: lazy(() => import("./FlWrists")), wide: true },
   "fl-privacy": { title: "Federated learning keeps data private", source: "web/src/visuals/FlPrivacy.tsx", component: lazy(() => import("./FlPrivacy")) },
   // ---- Intermediate: maths playgrounds
   "lif-sim": { title: "LIF neuron playground", source: "web/src/visuals/LifSim.tsx", component: lazy(() => import("./LifSim")) },
@@ -29,6 +30,7 @@ export const VISUALS: Record<string, VisualEntry> = {
   "robustness-chart": { title: "Missing-sensor robustness", source: "web/src/visuals/RobustnessChart.tsx", component: lazy(() => import("./RobustnessChart")) },
   "training-curves": { title: "Training curves", source: "web/src/visuals/TrainingCurves.tsx", component: lazy(() => import("./TrainingCurves")) },
   "confusion-matrix": { title: "Confusion matrix", source: "web/src/visuals/ConfusionMatrix.tsx", component: lazy(() => import("./ConfusionMatrix")) },
+  "fl-results": { title: "Centralized vs FedAvg vs FedProx (real runs)", source: "web/src/visuals/FlResults.tsx", component: lazy(() => import("./FlResults")), wide: true },
   "embedding-map": { title: "Learned representations", source: "web/src/visuals/EmbeddingMap.tsx", component: lazy(() => import("./EmbeddingMap")), wide: true },
   // ---- Intermediate: what-ifs
   "fl-whatif": { title: "Federated what-if simulator", source: "web/src/visuals/FlWhatIf.tsx", component: lazy(() => import("./FlWhatIf")), wide: true },
