@@ -3,19 +3,23 @@
 // Rule: a page is open if it is the first page, if it was visited before, or if the page right before it has been
 // read. The placement check can move the start line: every page in an earlier level is open (optional review) and
 // the first page of the placed level is open. A page counts as "read" once the reader reaches its last step.
+// Debug: typing the access code (DEBUG_CODE) opens every page without the placement check or reading order.
 // Progress lives in localStorage, so it survives reloads; "Reset progress" in the menu clears it.
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { cachedGet, Journey, PageSummary, Site } from "./api";
 
 const KEY = "hlj-progress-v1";
+// Debug access code. Case and spaces are ignored, so "ece 525" and "ECE525" also work.
+export const DEBUG_CODE = "ECE 525";
+const norm = (c: string) => c.toUpperCase().replace(/\s+/g, "");
 export type Level = "beginner" | "intermediate" | "advanced";
-type Saved = { visited: string[]; read: string[]; placement?: Level | null; score?: number | null };
+type Saved = { visited: string[]; read: string[]; placement?: Level | null; score?: number | null; fullAccess?: boolean };
 
 function loadSaved(): Saved {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || "{}");
     return { visited: Array.isArray(s.visited) ? s.visited : [], read: Array.isArray(s.read) ? s.read : [],
-      placement: s.placement ?? null, score: typeof s.score === "number" ? s.score : null };
+      placement: s.placement ?? null, score: typeof s.score === "number" ? s.score : null, fullAccess: s.fullAccess === true };
   } catch { return { visited: [], read: [] }; }
 }
 function save(s: Saved) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private mode */ } }
@@ -25,6 +29,7 @@ type Ctx = {
   visited: Set<string>; read: Set<string>;
   isUnlocked: (id: string) => boolean; markVisited: (id: string) => void; markRead: (id: string) => void;
   reset: () => void; placement: Level | null; score: number | null; setPlacement: (l: Level, score: number | null) => void;
+  fullAccess: boolean; redeemCode: (code: string) => boolean;
   sectionOf: (id: string) => number; currentId: string | null; setCurrent: (id: string | null, frac?: number) => void;
   scrollFrac: number; progress: number; theme: string; toggleTheme: () => void; nextUnread: PageSummary | null;
 };
@@ -63,16 +68,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const isUnlocked = useCallback((id: string) => {
     const i = pages.findIndex((p) => p.id === id);
     if (i < 0) return false;
+    if (saved.fullAccess) return true;
     if (i === 0 || visited.has(id) || read.has(pages[i - 1].id)) return true;
     const si = sectionIds.indexOf(pages[i].section);
     if (si < placedIdx) return true;
     return si === placedIdx && pages[i - 1].section !== pages[i].section;
-  }, [pages, visited, read, sectionIds, placedIdx]);
+  }, [pages, visited, read, sectionIds, placedIdx, saved.fullAccess]);
 
   const markVisited = useCallback((id: string) => setSaved((s) => s.visited.includes(id) ? s : { ...s, visited: [...s.visited, id] }), []);
   const markRead = useCallback((id: string) => setSaved((s) => s.read.includes(id) ? s : { ...s, read: [...s.read, id] }), []);
   const reset = useCallback(() => setSaved({ visited: [], read: [], placement: null, score: null }), []);
   const setPlacement = useCallback((l: Level, score: number | null) => setSaved((s) => ({ ...s, placement: l, score })), []);
+  const redeemCode = useCallback((code: string) => {
+    const ok = norm(code) === norm(DEBUG_CODE);
+    if (ok) setSaved((s) => ({ ...s, fullAccess: true }));
+    return ok;
+  }, []);
   const setCurrent = useCallback((id: string | null, frac = 0) => { setCurrentId(id); setScrollFrac(frac); }, []);
 
   // Overall progress: every page has equal weight; the current unread page contributes its scroll fraction.
@@ -91,6 +102,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const value: Ctx = {
     site, journey, pages, loadError, visited, read, isUnlocked, markVisited, markRead, reset, currentId, setCurrent,
     placement: saved.placement ?? null, score: saved.score ?? null, setPlacement, sectionOf,
+    fullAccess: saved.fullAccess === true, redeemCode,
     scrollFrac, progress, theme, toggleTheme: () => setTheme((t) => (t === "dark" ? "light" : "dark")), nextUnread,
   };
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;

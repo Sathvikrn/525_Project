@@ -533,3 +533,14 @@ a.hub-stop:hover { background: var(--bg-sunk); text-decoration: none; }
 .cb-grid .seg { flex-wrap: wrap; }
 .cb-grid code, .cb-grid .cmd { overflow-wrap: anywhere; white-space: pre-wrap; }
 .cb-grid .viz-stats, .cb-grid .viz-stat { min-width: 0; max-width: 100%; } .cb-grid .viz-stat .v { overflow-wrap: anywhere; }
+
+/* ---------------------------------------------------------------- debug access code */
+.access-code { display: flex; justify-content: center; margin-top: 14px; font-size: .85rem; }
+.access-code .link-btn { background: none; border: 0; padding: 4px 6px; color: var(--text-3); cursor: pointer; font: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.access-code .link-btn:hover { color: var(--accent); }
+.access-code form { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+.access-code input { font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-elev); color: var(--text); width: 160px; }
+.access-code input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.access-code form.bad input { border-color: var(--bad, #e5484d); }
+.access-code .access-err { width: 100%; text-align: center; color: var(--bad, #e5484d); }
+.pill.access-on { background: var(--accent-soft); color: var(--accent); text-transform: none; }

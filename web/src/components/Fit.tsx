@@ -17,10 +17,15 @@ export default function Fit({ min = .7, className = "", children }: { min?: numb
       pending = window.setTimeout(() => {
         const z = Number(i.style.zoom || 1);
         // A formula wider than its box would get a sideways scrollbar: shrink that formula's font instead.
+        // Always start again from the stylesheet size and measure real overflow (scrollWidth vs clientWidth),
+        // so repeated checks give the same answer instead of shrinking a little more each time.
+        // (The display-mode .katex element is full-width, so its own width says nothing about the formula.)
         i.querySelectorAll<HTMLElement>(".formula-body").forEach((e) => {
-          const kw = e.querySelector(".katex")?.getBoundingClientRect().width ?? 0;
-          const r = kw ? (e.getBoundingClientRect().width - 44 * z) / kw : 1;
-          if (r < 1) e.style.fontSize = `${parseFloat(getComputedStyle(e).fontSize) * r * .98}px`;
+          e.style.fontSize = "";
+          const pad = 40, sw = e.scrollWidth - pad, cw = e.clientWidth - pad;
+          if (sw > cw + 1 && sw > 0) {
+            e.style.fontSize = `${parseFloat(getComputedStyle(e).fontSize) * Math.max(.55, cw / sw) * .98}px`;
+          }
         });
         // Narrow screens stack the slide and scroll the page normally: no zoom there.
         if (narrow.matches) { i.style.zoom = ""; i.style.width = ""; return; }

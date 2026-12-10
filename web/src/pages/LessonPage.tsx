@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { api, Block, Page } from "../api";
 import Fit from "../components/Fit";
+import AccessCode from "../components/AccessCode";
 import FormulaBlock from "../components/FormulaBlock";
 import { ArrowLeft, ArrowRight, CheckIcon, LockIcon } from "../components/Icons";
 import Markdown from "../components/Markdown";
@@ -163,6 +164,7 @@ export default function LessonPage() {
         <h2>This stop is still locked</h2>
         <p style={{ color: "var(--text-2)" }}>Finish <b>{prev?.title}</b> first, or take the placement check to jump ahead.</p>
         <Link className="btn primary" to="/journey">Journey map</Link> <Link className="btn" to="/check">Placement check</Link>
+        <AccessCode goTo={null} />
       </div></div>
     );
   }

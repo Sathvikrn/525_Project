@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, CheckIcon, LockIcon } from "../components/Icons";
+import AccessCode from "../components/AccessCode";
 import StickFigure from "../components/StickFigure";
 import { SECTION_COLOR, useApp } from "../state";
 import { STATIONS } from "./Landing";
@@ -14,7 +15,7 @@ const GROUP_FIG: Record<string, string> = {
 };
 
 export default function Hub() {
-  const { journey, isUnlocked, read, nextUnread, loadError, placement, score, pages } = useApp();
+  const { journey, isUnlocked, read, nextUnread, loadError, placement, score, pages, fullAccess } = useApp();
   const loc = useLocation() as { state?: { level?: string } };
   const nav = useNavigate();
   const sections = journey?.sections ?? [];
@@ -66,6 +67,7 @@ export default function Hub() {
               <p className="muted">{STATIONS[si]?.does.join(" · ")}</p>
             </div>
             <div className="hub-level-cta">
+              {fullAccess && <span className="pill access-on">Full access (debug)</span>}
               {score != null && <span className="pill">Placement {score}/6 · {placement}</span>}
               {nextUnread && nextUnread.section === sec.id && (
                 <button className="btn primary" onClick={() => nav(`/learn/${nextUnread.id}`)}>
@@ -80,6 +82,7 @@ export default function Hub() {
               <LockIcon size={28} />
               <p><b>{sec.pages.length} stops</b> wait here. They open when you finish <b>{sections[si - 1]?.label}</b>,
                 or <Link to="/check">take the placement check</Link> to jump ahead.</p>
+              <AccessCode goTo={null} />
             </div>
           ) : (
             <div className="hub-groups">

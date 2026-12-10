@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, CheckIcon } from "../components/Icons";
+import AccessCode from "../components/AccessCode";
 import StickFigure from "../components/StickFigure";
 import { ThemeToggle } from "../components/TopBar";
 import { Level, useApp } from "../state";
@@ -187,6 +188,7 @@ export default function Check() {
           </motion.section>
         )}
       </AnimatePresence>
+      {!done && <AccessCode />}
     </main>
   );
 }
