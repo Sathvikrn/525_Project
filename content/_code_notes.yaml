@@ -155,7 +155,7 @@
     - "Softmax is applied later, not here"
 
 "src/models/plugins/cnn1d/plugin.py::ActivityCNN.__init__":
-  summary: Anthony's 1D CNN. Two convolution layers learn motion patterns, then global average pooling squeezes the
+  summary: Our 1D CNN. Two convolution layers learn motion patterns, then global average pooling squeezes the
     whole window into one feature vector.
   key:
     - "Conv channels from conv_channels, kernel 5"
@@ -175,7 +175,7 @@
     - "[B, 100, 6] → [B, 6, 100] → logits [B, 7]"
 
 "src/models/plugins/tcn/plugin.py::ActivityTCN.__init__":
-  summary: Anthony's TCN. A stack of causal convolutions whose gaps (dilations) double each layer, so the last layer
+  summary: Our TCN. A stack of causal convolutions whose gaps (dilations) double each layer, so the last layer
     can see the whole window with very few weights.
   key:
     - "Dilations 1, 2, 4, 8, 16 · kernel 3"

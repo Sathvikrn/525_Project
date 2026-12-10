@@ -1,9 +1,6 @@
 # Learning-journey website settings. Edit freely; the site reloads this on every request.
 title: "SensorDrop"
-creators:
-  - "Sathvik Nookala"
-  - "Anthony Wilson"
-  - "Colin Benites"
+creators: []
 course: "ECE 425/525 Deep Learning"
 description: >
   Which activity-recognition model can you still trust when a smartwatch loses a sensor, and can
