@@ -17,7 +17,6 @@ venv/
 __pycache__/
 *.pyc
 .pytest_cache/
-.claude/
 *.tmp
 
 # ---- GitHub default Python .gitignore ----
