@@ -100,6 +100,21 @@ button { font-family: inherit; }
 .icon-btn:hover { border-color: var(--accent); }
 .icon-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 .icon-btn.small { width: 30px; height: 30px; border-radius: 8px; font-size: .8rem; }
+/* Visual/formula header buttons: icon + word, so first-time users can tell they are clickable. */
+.frame-btns { position: relative; display: flex; gap: 6px; flex-shrink: 0; }
+.icon-btn.labeled { width: auto; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; font-weight: 700; font-size: .78rem; }
+.frame-hint {
+  position: absolute; top: calc(100% + 10px); right: 0; z-index: 7; width: min(270px, 80vw);
+  background: var(--bg-elev); border: 1px solid var(--accent); border-radius: 12px; box-shadow: var(--shadow);
+  padding: 12px 14px; font-size: .85rem; color: var(--text-2);
+}
+.frame-hint::before {
+  content: ""; position: absolute; top: -7px; right: 22px; width: 12px; height: 12px; transform: rotate(45deg);
+  background: var(--bg-elev); border-left: 1px solid var(--accent); border-top: 1px solid var(--accent);
+}
+.frame-hint p { margin: 0 0 10px; line-height: 1.45; }
+.frame-hint strong { color: var(--text); }
+@media (max-width: 340px) { .icon-btn.labeled .btn-label { display: none; } .icon-btn.labeled { padding: 0; width: 30px; justify-content: center; } }
 
 .seg { display: inline-flex; background: var(--bg-sunk); border-radius: 999px; padding: 3px; gap: 2px; flex-wrap: wrap; }
 .seg button {
