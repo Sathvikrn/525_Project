@@ -17,5 +17,6 @@ export const PlayIcon = ({ size }: P) => <svg {...base(size)}><path d="M7 5l12 7
 export const PauseIcon = ({ size }: P) => <svg {...base(size)}><path d="M8 5v14M16 5v14" /></svg>;
 export const ResetIcon = ({ size }: P) => <svg {...base(size)}><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4" /></svg>;
 export const StepIcon = ({ size }: P) => <svg {...base(size)}><path d="M6 5l9 7-9 7zM18 5v14" /></svg>;
-export const MapIcon = ({ size }: P) => <svg {...base(size)}><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14" /></svg>;
+export const HomeIcon = ({ size }: P) => <svg {...base(size)}><path d="M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5" /></svg>;
+export const MapIcon =({ size }: P) => <svg {...base(size)}><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14" /></svg>;
 export const CopyIcon = ({ size }: P) => <svg {...base(size)}><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h8" /></svg>;

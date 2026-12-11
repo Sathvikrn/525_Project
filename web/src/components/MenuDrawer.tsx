@@ -1,12 +1,12 @@
 // Left drawer: jump back to any page you've already visited (strictly linear journey, so unvisited
-// pages aren't listed), plus the main menu and a progress reset. Once the reader has a placement (quiz) or
+// pages aren't listed), plus links to the home page and the main menu, and a progress reset. Once the reader has a placement (quiz) or
 // full access (debug code), every page is listed: finished pages in their level colour, the rest grey, and
 // pages that are still locked greyed out and not clickable.
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { SECTION_COLOR, useApp } from "../state";
-import { CheckIcon, CloseIcon, LockIcon, MapIcon, ResetIcon } from "./Icons";
+import { CheckIcon, CloseIcon, HomeIcon, LockIcon, MapIcon, ResetIcon } from "./Icons";
 
 export default function MenuDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { journey, visited, read, currentId, reset, nextUnread, placement, fullAccess, isUnlocked } = useApp();
@@ -29,7 +29,8 @@ export default function MenuDrawer({ open, onClose }: { open: boolean; onClose: 
               <strong>Your journey</strong>
               <button className="icon-btn small" onClick={onClose} aria-label="Close menu"><CloseIcon size={16} /></button>
             </div>
-            <Link to="/journey" className="drawer-link" onClick={onClose} style={{ marginTop: 12 }}><MapIcon size={16} /> Main menu</Link>
+            <Link to="/" className="drawer-link" onClick={onClose} style={{ marginTop: 12 }}><HomeIcon size={16} /> Home</Link>
+            <Link to="/journey" className="drawer-link" onClick={onClose}><MapIcon size={16} /> Main menu</Link>
             {nextUnread && (
               <Link to={`/learn/${nextUnread.id}`} className="drawer-link" onClick={onClose}>
                 <span className="dot" style={{ background: "var(--accent)" }} /> Continue: {nextUnread.title}
