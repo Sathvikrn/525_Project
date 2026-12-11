@@ -1,13 +1,16 @@
 // Left drawer: jump back to any page you've already visited (strictly linear journey, so unvisited
-// pages aren't listed), plus the main menu and a progress reset.
+// pages aren't listed), plus the main menu and a progress reset. Once the reader has a placement (quiz) or
+// full access (debug code), every page is listed: finished pages in their level colour, the rest grey, and
+// pages that are still locked greyed out and not clickable.
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { SECTION_COLOR, useApp } from "../state";
-import { CheckIcon, CloseIcon, MapIcon, ResetIcon } from "./Icons";
+import { CheckIcon, CloseIcon, LockIcon, MapIcon, ResetIcon } from "./Icons";
 
 export default function MenuDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { journey, visited, read, currentId, reset, nextUnread } = useApp();
+  const { journey, visited, read, currentId, reset, nextUnread, placement, fullAccess, isUnlocked } = useApp();
+  const showAll = !!placement || fullAccess;
   const nav = useNavigate();
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -33,18 +36,31 @@ export default function MenuDrawer({ open, onClose }: { open: boolean; onClose: 
               </Link>
             )}
             {journey?.sections.map((s) => {
-              const pages = s.pages.filter((p) => visited.has(p.id));
+              const pages = showAll ? s.pages : s.pages.filter((p) => visited.has(p.id));
               return (
                 <div key={s.id}>
                   <h4 style={{ color: SECTION_COLOR[s.id] }}>{s.label}</h4>
                   {pages.length === 0 && <div className="lock-note" style={{ padding: "0 .7em" }}>Not visited yet</div>}
-                  {pages.map((p) => (
-                    <Link key={p.id} to={`/learn/${p.id}`} onClick={onClose} className={`drawer-link ${p.id === currentId ? "current" : ""}`}>
-                      <span className="dot" style={{ background: SECTION_COLOR[s.id] }} />
-                      <span style={{ flex: 1 }}>{p.title}</span>
-                      {read.has(p.id) && <span style={{ color: "var(--good)" }}><CheckIcon size={15} /></span>}
-                    </Link>
-                  ))}
+                  {pages.map((p) => {
+                    const done = read.has(p.id);
+                    // In the "show all" view only finished pages get their level colour; the rest are grey.
+                    const dot = !showAll || done ? SECTION_COLOR[s.id] : "var(--border)";
+                    if (showAll && !isUnlocked(p.id)) return (
+                      <div key={p.id} className="drawer-link locked" title="Finish the stop before it to unlock">
+                        <span className="dot" style={{ background: dot }} />
+                        <span style={{ flex: 1 }}>{p.title}</span>
+                        <LockIcon size={13} />
+                      </div>
+                    );
+                    return (
+                      <Link key={p.id} to={`/learn/${p.id}`} onClick={onClose}
+                        className={`drawer-link ${p.id === currentId ? "current" : ""} ${showAll && !done ? "todo" : ""}`}>
+                        <span className="dot" style={{ background: dot }} />
+                        <span style={{ flex: 1 }}>{p.title}</span>
+                        {done && <span style={{ color: "var(--good)" }}><CheckIcon size={15} /></span>}
+                      </Link>
+                    );
+                  })}
                 </div>
               );
             })}
