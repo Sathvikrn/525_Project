@@ -245,6 +245,9 @@ __marimo__/
 # The BUILT frontend is committed on purpose (run_site.py serves it; plug-in/content authors need no Node.js).
 !web/dist/
 web/node_modules/
+# Hosted version without a server: regenerate with scripts/export_static.py + npm run build:static
+web/static-data/
+site_static/
 # Processed watch+phone windows (~59 MB) are regenerated locally:
 #   python scripts/preprocess.py --download && python scripts/preprocess_watch_phone.py
 data/processed_watch_phone/

@@ -3,13 +3,13 @@ section: intermediate
 group: Comparison
 order: 120
 title: Try the trained models
-subtitle: Run real checkpoints on windows they have never seen, live.
+subtitle: Run real checkpoints on windows they have never seen.
 blocks:
   - type: text
     md: |
       These are the actual trained models from `artifacts/runs/`, not simulations. When you pick a window, every
-      selected model predicts on it at once, on the server, in a few milliseconds (the SNN is slower because it
-      simulates 100 time steps of spiking neurons).
+      selected model's prediction appears at once. On the hosted site the predictions were computed ahead of time with
+      the trained checkpoints; if you run the project yourself, the models predict live on your machine.
   - type: visual
     name: live-inference
     tour:

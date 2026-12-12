@@ -2,13 +2,17 @@ import "katex/dist/katex.min.css";
 import "./styles.css";
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router-dom";
+import { BrowserRouter, HashRouter, Navigate, Outlet, Route, Routes } from "react-router-dom";
+import { STATIC } from "./api";
 import TopBar from "./components/TopBar";
 import Check from "./pages/Check";
 import Hub from "./pages/Hub";
 import Landing from "./pages/Landing";
 import LessonPage from "./pages/LessonPage";
 import { AppProvider } from "./state";
+
+// The hosted build uses /#/ addresses, so a reload or a shared link works on any static host.
+const Router = STATIC ? HashRouter : BrowserRouter;
 
 function JourneyLayout() {
   return (<><TopBar /><Outlet /></>);
@@ -17,7 +21,7 @@ function JourneyLayout() {
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <AppProvider>
-      <BrowserRouter>
+      <Router>
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/check" element={<Check />} />
@@ -27,7 +31,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </BrowserRouter>
+      </Router>
     </AppProvider>
   </React.StrictMode>,
 );

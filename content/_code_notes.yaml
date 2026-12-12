@@ -98,7 +98,7 @@
     - "mean/std come from training people only"
 
 "server/data_api.py::infer":
-  summary: What runs when you flip a sensor toggle on this site. It loads the real checkpoint, masks the switched-off
+  summary: How a prediction is made when you flip a sensor toggle. The hosted site shows answers saved ahead of time; a local copy runs this live. It loads the real checkpoint, masks the switched-off
     sensors and returns the probability of each activity.
   key:
     - "Request: run_id, window idx, available sensors"

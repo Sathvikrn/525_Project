@@ -4,7 +4,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { api } from "../api";
+import { api, STATIC } from "../api";
 import { ArrowRight } from "../components/Icons";
 import StickFigure from "../components/StickFigure";
 import { ThemeToggle } from "../components/TopBar";
@@ -18,7 +18,7 @@ export const STATIONS = [
     does: ["Turn wrist motion into numbers", "Meet 4 models in plain words", "See how 35 watches train together"],
     act: "Walking" },
   { id: "intermediate", n: "2", title: "Inside the models", who: "Know the basics",
-    does: ["The maths, one playground at a time", "Run the real trained models live", "Break sensors, compare FedAvg vs FedProx"],
+    does: ["The maths, one playground at a time", "Try the real trained models", "Break sensors, compare FedAvg vs FedProx"],
     act: "Jogging" },
   { id: "advanced", n: "3", title: "Make it yours", who: "Ready to code",
     does: ["Tune a model and copy one command", "Train on your own machine", "Plug in your own model"],
@@ -84,7 +84,9 @@ function LiveDemo() {
           ))}
         </div>
       )}
-      <div className="home-foot">{failed ? "Backend not reachable, so showing the saved result." : "Live: a real checkpoint running on a real test recording."}</div>
+      <div className="home-foot">{failed ? "Could not load the prediction, so showing the known result."
+        : STATIC ? "Real predictions from our trained CNN-LSTM on a real test recording, computed ahead of time."
+        : "Live: a real checkpoint running on a real test recording."}</div>
     </div>
   );
 }
@@ -127,6 +129,11 @@ export default function Landing() {
               </>
             )}
           </motion.div>
+          {site?.download && (
+            <motion.p className="home-get" {...fade(.26)}>
+              Want to retrain a model or add your own? <a href={site.download.repo} target="_blank" rel="noreferrer">Get the project on GitHub</a>
+            </motion.p>
+          )}
           <motion.div className="home-creators" {...fade(.3)}>{site?.creators?.join(" · ")}</motion.div>
         </div>
         <motion.div {...fade(.12)}><LiveDemo /></motion.div>

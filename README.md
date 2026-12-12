@@ -270,6 +270,16 @@ line-by-line explanation beside it. Two earlier simulated federated what-if page
 Adding or editing pages and visuals: **[CONTENT_GUIDE.md](CONTENT_GUIDE.md)**. Frontend development needs Node.js 20+
 (`cd web && npm install && npm run dev`); everyone else uses the committed build.
 
+**Hosted version (no server).** The public site is plain files: every prediction it can show (3,922 windows x 36 runs x
+4 sensor settings) is computed ahead of time with the trained checkpoints. Training and new models need a local copy.
+
+```bash
+python scripts/export_static.py                       # predictions, results, lessons -> web/static-data/ (needs the data step)
+cd web && npm install && npm run build:static && cd ..        # -> site_static/, upload this folder to any static host
+python run_site.py --port 8011 --no-browser           # in another terminal, then compare the two versions:
+node scripts/check_static.mjs http://127.0.0.1:8011
+```
+
 **Legacy Streamlit dashboard** (`streamlit run app.py`):
 
 Overview · Sensor Explorer (original signal vs model input after masking) · Inference (exact checkpoint, sensor

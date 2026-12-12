@@ -63,7 +63,7 @@ export default function CodeMap(_: VisualProps) {
           );
         })}
       </svg>
-      <div className="viz-note">Click any box to read its live source code. Highlighted: the only place you need to change to add a model.</div>
+      <div className="viz-note">Click any box to read its source code. Highlighted: the only place you need to change to add a model.</div>
       {open && <CodeViewer refs={open.refs} title={open.label} onClose={() => setOpen(null)} />}
     </div>
   );

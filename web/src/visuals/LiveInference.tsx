@@ -1,7 +1,7 @@
 // Comparison · Run the real trained checkpoints on a window the models never saw. Every selected model
 // predicts at once; turn sensors off and watch the probability bars rise and fall.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { api } from "../api";
+import { api, STATIC } from "../api";
 import { modelColor, modelName, standardRuns, useCatalog } from "./data";
 import { BarChart, ErrorNote, Loading, Seg } from "./kit";
 import PayloadView from "./PayloadView";
@@ -9,6 +9,9 @@ import { VisualProps } from "./types";
 import { SensorToggles, useWindowIndex, WindowPicker, WindowSel, windowId } from "./WindowPicker";
 
 type Infer = { probs: number[]; pred: number; true: number; activities: string[]; payload: Record<string, never> | null };
+
+// The hosted site keeps the (large) inside views for one window per person and activity; see scripts/export_static.py.
+const SAVED = { i: 3, seed: 42 };
 
 export default function LiveInference({ showInternals = true }: VisualProps) {
   const cat = useCatalog();
@@ -80,6 +83,12 @@ export default function LiveInference({ showInternals = true }: VisualProps) {
           </div>
         ))}
       </div>
+      {STATIC && showInternals !== false && insp && res[insp] && !res[insp].payload && (
+        <div className="viz-note" style={{ marginTop: 10 }}>
+          <b>Look inside the model</b> is saved for window {SAVED.i + 1} of every person and activity (centralized, seed {SAVED.seed}).{" "}
+          <button className="link-btn" onClick={() => { setMethod("centralized"); setSeed(SAVED.seed); if (sel) setSel({ ...sel, i: SAVED.i }); }}>Show that window</button>
+        </div>
+      )}
       {showInternals !== false && insp && res[insp]?.payload && (
         <details data-tour="internals" style={{ marginTop: 10 }}>
           <summary style={{ cursor: "pointer", fontWeight: 700 }}>Look inside the model</summary>

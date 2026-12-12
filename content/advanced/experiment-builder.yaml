@@ -18,7 +18,7 @@ blocks:
       - { target: setup, text: "Centralized or federated, how many clients, and whether some clients lack a sensor." }
       - { target: command, text: "Copy this and run it in a terminal at the project root. The run id tells you where the results will appear." }
     code:
-      - { label: Command builder (server), path: server/data_api.py, symbol: command }
+      - { label: Command builder (Python), path: server/data_api.py, symbol: command }
       - { label: All CLI flags, path: src/experiments/cli.py, symbol: build_parser }
       - { label: Shared defaults, path: configs/default.yaml }
   - type: text

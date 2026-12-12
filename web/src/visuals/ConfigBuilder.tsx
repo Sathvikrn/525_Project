@@ -1,7 +1,7 @@
 // Advanced · Build your own experiment. Choose a model, change its hyper-parameters and the training setup,
 // and get the exact command to run on your machine (plus the predicted run id). Nothing trains in the browser.
 import { useEffect, useMemo, useState } from "react";
-import { api, ModelInfo } from "../api";
+import { api, ModelInfo, STATIC } from "../api";
 import { fmtNum, useCatalog } from "./data";
 import { CopyIcon } from "../components/Icons";
 import { ErrorNote, Loading, Seg } from "./kit";
@@ -117,7 +117,7 @@ export default function ConfigBuilder(_: VisualProps) {
           {out.variant !== "standard" && <div className="callout info" style={{ marginBottom: 10 }}><span className="ico">💡</span><div>Because you changed settings, the run gets its own variant tag <code>{out.variant}</code>, so it never overwrites the fair baseline. Non-standard variants are kept out of the fair architecture comparison.</div></div>}
           <div className="callout warning"><span className="ico">⏱️</span><div>
             {avgSec ? <>Previous {mi.name} {method === "centralized" ? "centralized" : method === "fedavg" ? "FedAvg" : "FedProx"} runs took about <b>{(avgSec / 60).toFixed(0)} min</b> each on a laptop CPU. </> : "Training takes a while. "}
-            Robustness results are computed when it finishes (or run <code>{out.evaluate}</code>); refresh this site to see your run in the Comparison pages.
+            Robustness results are computed when it finishes (or run <code>{out.evaluate}</code>); {STATIC ? <>open your own copy of the site (<code>python run_site.py</code>)</> : "refresh this site"} to see your run in the Comparison pages.
           </div></div>
         </div>
       )}

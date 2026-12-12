@@ -9,7 +9,11 @@ description: >
   federated learning on real SIDDHA wrist data.
 # Optional: base URL of the repository (e.g. https://github.com/<org>/<repo>/blob/main).
 # When set, every "<->" code view gets an "Open on GitHub" link.
-repo_url: ""
+repo_url: "https://github.com/Sathvikrn/525_Project/blob/sensordrop-site"
+# Where visitors get the project to train models themselves (home page link).
+download:
+  repo: "https://github.com/Sathvikrn/525_Project/tree/sensordrop-site"
+  branch: "sensordrop-site"
 
 # The three stages of the journey, in order. Page files declare which stage they belong to.
 sections:

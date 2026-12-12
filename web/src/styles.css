@@ -356,6 +356,7 @@ button.chip:hover { transform: translateY(-1px); }
 .home-lead { font-size: clamp(.98rem, 1.25vw, 1.12rem); color: var(--text-2); max-width: 40em; margin-bottom: .7em; }
 .home-lead.small { font-size: .9rem; color: var(--text-3); }
 .home-cta { display: flex; gap: 12px; flex-wrap: wrap; margin: 1.1em 0 1em; }
+.home-get { font-size: .86rem; color: var(--text-3); margin: 0; }
 .home-creators { font-size: .82rem; color: var(--text-3); font-weight: 600; }
 .home-demo { padding: 18px 20px 14px; display: flex; flex-direction: column; gap: 10px; }
 .home-demo-figs { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px; }
@@ -554,8 +555,8 @@ a.hub-stop:hover { background: var(--bg-sunk); text-decoration: none; }
 
 /* ---------------------------------------------------------------- debug access code */
 .access-code { display: flex; justify-content: center; margin-top: 14px; font-size: .85rem; }
-.access-code .link-btn { background: none; border: 0; padding: 4px 6px; color: var(--text-3); cursor: pointer; font: inherit; text-decoration: underline; text-underline-offset: 3px; }
-.access-code .link-btn:hover { color: var(--accent); }
+.access-code .link-btn, .viz-note .link-btn { background: none; border: 0; padding: 4px 6px; color: var(--text-3); cursor: pointer; font: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.access-code .link-btn:hover, .viz-note .link-btn:hover { color: var(--accent); }
 .access-code form { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
 .access-code input { font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-elev); color: var(--text); width: 160px; }
 .access-code input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }

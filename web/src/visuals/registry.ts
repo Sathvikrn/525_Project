@@ -25,7 +25,7 @@ export const VISUALS: Record<string, VisualEntry> = {
   "gradient-descent": { title: "Gradient descent", source: "web/src/visuals/GradientDescent.tsx", component: lazy(() => import("./GradientDescent")) },
   // ---- Intermediate: comparison (real trained models)
   "data-explorer": { title: "Explore the smartwatch data", source: "web/src/visuals/DataExplorer.tsx", component: lazy(() => import("./DataExplorer")), wide: true },
-  "live-inference": { title: "Live inference with the trained models", source: "web/src/visuals/LiveInference.tsx", component: lazy(() => import("./LiveInference")), wide: true },
+  "live-inference": { title: "Predictions from the trained models", source: "web/src/visuals/LiveInference.tsx", component: lazy(() => import("./LiveInference")), wide: true },
   "model-compare": { title: "Model head-to-head", source: "web/src/visuals/ModelCompare.tsx", component: lazy(() => import("./ModelCompare")) },
   "robustness-chart": { title: "Missing-sensor robustness", source: "web/src/visuals/RobustnessChart.tsx", component: lazy(() => import("./RobustnessChart")) },
   "training-curves": { title: "Training curves", source: "web/src/visuals/TrainingCurves.tsx", component: lazy(() => import("./TrainingCurves")) },

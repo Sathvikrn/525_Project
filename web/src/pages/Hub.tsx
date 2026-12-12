@@ -22,7 +22,7 @@ export default function Hub() {
   let reachedIdx = 0; // the furthest level with an open page
   sections.forEach((s, i) => { if (s.pages.some((p) => isUnlocked(p.id))) reachedIdx = i; });
   const [picked, setPicked] = useState<string | null>(loc.state?.level ?? null);
-  if (loadError) return <div className="page-wrap"><div className="content empty">Could not reach the backend: {loadError}</div></div>;
+  if (loadError) return <div className="page-wrap"><div className="content empty">Could not load the site: {loadError}</div></div>;
   if (!journey) return <div className="page-wrap"><div className="content empty">Loading…</div></div>;
   const level = picked ?? nextUnread?.section ?? placement ?? "beginner";
   const si = Math.max(0, sections.findIndex((s) => s.id === level));

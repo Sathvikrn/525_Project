@@ -19,7 +19,7 @@ blocks:
       3. In `lesson.yaml`, write your model's **Beginner** page (pros, cons, description, a visual) and its **Maths**
          page (formulas with variable tables). These appear in the journey automatically.
       4. Check: `python scripts/check_plugins.py` and `python scripts/check_content.py`
-      5. Train: `python train_centralized.py --model <your_id>` (3 seeds), then refresh the site.
+      5. Train: `python train_centralized.py --model <your_id>` (3 seeds), then open your own copy of the site.
   - type: visual
     name: code-map
     title: Where your files go

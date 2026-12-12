@@ -17,19 +17,36 @@ blocks:
 
       1. **Choose** what to change (a hyper-parameter, the training method, the number of clients…)
       2. **Run** the training command on your machine and let it finish
-      3. **Refresh** this site, and your new run is available to the comparison visuals
+      3. **Open your own copy** of this site (`python run_site.py`), and your new run is in the comparison visuals
   - type: callout
-    tone: warning
-    title: Before you start
+    tone: info
+    title: "Download the project to train your own"
     md: |
-      You need Python 3.12+ and the project's packages: `pip install -r requirements.txt`, plus the processed data
-      (`python scripts/preprocess.py --download`, done once). The full setup is in `README.md`.
+      This website only shows saved results. To retrain a model, change its settings or add your own, get the project
+      from [GitHub](https://github.com/Sathvikrn/525_Project/tree/sensordrop-site) and run it on your computer.
+      You need Git and Python 3.12. On Windows PowerShell:
+
+      ```
+      git clone -b sensordrop-site https://github.com/Sathvikrn/525_Project.git sensordrop
+      cd sensordrop
+      python -m venv .venv
+      .\.venv\Scripts\Activate.ps1
+      pip install -r requirements.txt
+      python scripts/preprocess.py --download
+      python run_site.py
+      ```
+
+      On macOS or Linux, use `python3 -m venv .venv` and `source .venv/bin/activate` instead. The data step downloads
+      about 330 MB, once. The last line opens your own copy of this site.
+  - type: text
+    md: |
+      Here is the whole project on one page. Click any box to read the code behind it.
   - type: visual
     name: code-map
     tour:
       - { target: map, text: "The whole pipeline, left to right: data preparation, models, training, and finally this website. Click any box to read its code." }
       - { target: plugin, text: "The highlighted box is the only place you need to touch to add a new model: one folder with plugin.py and lesson.yaml." }
-      - { target: site, text: "This website: a FastAPI backend that reads results and lesson files, and a React frontend for the visuals." }
+      - { target: site, text: "This website: a React frontend for the visuals. On your machine a FastAPI backend feeds it results and lessons; the hosted site reads saved copies." }
     code:
       - { label: Project README, path: README.md }
   - type: text

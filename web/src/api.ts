@@ -1,5 +1,10 @@
+/// <reference types="vite/client" />
 // Typed client for the FastAPI backend (server/main.py, server/data_api.py).
 import { useEffect, useState } from "react";
+import { staticApi } from "./staticApi";
+
+/** True in the hosted build (`npm run build:static`), which reads saved files instead of calling the server. */
+export const STATIC = import.meta.env.MODE === "static";
 
 export type CodeRef = { label?: string; path: string; symbol?: string };
 export type TourStep = { target?: string; title?: string; text: string };
@@ -22,7 +27,7 @@ export type Page = PageSummary & {
   blocks?: Block[];
 };
 export type Journey = { sections: { id: string; label: string; pages: PageSummary[] }[]; errors: { source: string; page: string | null; error: string }[] };
-export type Site = { title: string; creators: string[]; course?: string; description: string; repo_url?: string; sections: { id: string; label: string }[] };
+export type Site = { title: string; creators: string[]; course?: string; description: string; repo_url?: string; download?: { repo: string; branch: string }; sections: { id: string; label: string }[] };
 export type ModelInfo = {
   id: string; name: string; status: string; error: string; color: string; description: string; author: string;
   n_parameters: number | null; hparams: Record<string, unknown>; training: Record<string, unknown>; extras: Record<string, boolean>;
@@ -48,6 +53,7 @@ export type SourceResult = {
 };
 
 export async function api<T>(path: string, body?: unknown): Promise<T> {
+  if (STATIC) return staticApi(path, body) as Promise<T>;
   const r = await fetch(path, body === undefined ? undefined : {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
   });
