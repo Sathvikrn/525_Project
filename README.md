@@ -2,7 +2,7 @@
 
 **Live website: https://sathvikrn.github.io/525_Project/** (nothing to install)
 
-**Demo video:** [Watch on Google Drive](https://drive.google.com/file/d/1imei_jeiE3wjnuvM2V6qBThT1PFP0ObL/view)
+**Demo video:** [Watch on Google Drive](https://drive.google.com/file/d/1ZvuAQaK7yDZ4QB8Hm9fstaQKP7VHwznx/view?usp=sharing)
 
 **Team:** Colin Benites, Sathvik Nookala, and Anthony Wilson (University of Arizona)
 
