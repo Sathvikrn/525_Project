@@ -1,21 +1,25 @@
-# Federated Wearable HAR under Missing Sensor Modalities
+# SensorDrop: smartwatch activity recognition when a sensor switches off
+
+**Live website: https://sathvikrn.github.io/525_Project/** (nothing to install)
 
 ECE 425/525 Deep Learning Interactive Toolkit. A shared, model-agnostic pipeline that compares
 deep-learning architectures (CNN-LSTM, 1D CNN, TCN, SNN) for human activity recognition on the
 **real SIDDHA** dataset under **identical** data, subject split, normalisation, missing-sensor definitions
 and metrics, plus an interactive **learning-journey website** (Beginner → Intermediate → Advanced) and the original
-Streamlit dashboard. Models are trained offline; both apps run them live for inference and read saved results elsewhere.
+Streamlit dashboard. Models are trained offline; both local apps run them live for inference and read
+saved results elsewhere. The hosted website shows predictions computed ahead of time with the same models.
 
-**Current protocol (preliminary submission): smartwatch only (accelerometer + gyroscope, 6 channels),
+**Protocol: smartwatch only (accelerometer + gyroscope, 6 channels),
 7 activities.** All four models are trained centralized and federated (FedAvg and FedProx, 35 clients = 35 training
 people, up to 100 rounds × 2 local epochs, seeds 42/43/44), on the same data, split and metrics.
 
 > Results: [RESULTS.md](RESULTS.md), generated from the actual runs in `artifacts/runs/`.
 
-## Quick start (course staff)
+## Quick start: run it on your computer
 
-Python 3.12. The trained models are in this repository, so nothing needs retraining. The dataset is not in git:
-step 3 downloads it from Hugging Face (about 330 MB) and rebuilds the windows.
+Only needed to retrain a model, change settings or add your own; otherwise use the live website.
+You need Python 3.12. The trained models are in this repository, so nothing has to be retrained. The dataset is not in
+git: the `preprocess.py` step downloads it from Hugging Face (about 330 MB) and rebuilds the windows.
 
 Windows PowerShell:
 
@@ -27,7 +31,7 @@ python -m venv .venv
 pip install torch --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
 python scripts/preprocess.py --download
-streamlit run app.py
+python run_site.py
 ```
 
 Linux / macOS:
@@ -38,15 +42,13 @@ cd 525_Project
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python scripts/preprocess.py --download
-streamlit run app.py
+python run_site.py
 ```
 
-Then open http://localhost:8501. Good first stop: the **Inference** page. Pick a model and a window, switch a sensor
-off, and the prediction updates. On Windows, clone to a short path (see the note in section 7).
+The site opens at http://localhost:8000. Good first stop: switch the gyroscope off on the home page and watch the
+prediction change. On Windows, clone to a short path (see the note in section 7). The original Streamlit dashboard
+still works: `streamlit run app.py`.
 
-**Mid-project status.** Working: UI controls driving real PyTorch inference on all four trained models, missing-sensor
-evaluation and model comparison, centralized and federated. No mock data is used.
->
 > **Teammates adding 1D CNN, TCN or SNN: follow [TEAMMATES.md](TEAMMATES.md).**
 
 ---
@@ -202,7 +204,7 @@ python scripts/preprocess.py --download
 # real-data end-to-end smoke test (subset of 14 subjects; writes artifacts/smoke/, ~15 s)
 python scripts/smoke_test.py
 
-# PRELIM: centralized, 3 seeds, for any model (finished seeds are skipped; CNN-LSTM takes ~5 min per seed on a laptop CPU)
+# centralized, 3 seeds, for any model (finished seeds are skipped; CNN-LSTM takes ~5 min per seed on a laptop CPU)
 python scripts/run_prelim.py --model cnn_lstm
 
 # (re)evaluate the missing-sensor scenarios, embeddings, result tables
@@ -310,7 +312,7 @@ pre-generated spike datasets instead would change preprocessing and make the com
 
 ## 12. Testing
 
-`python -m pytest -q` (46 tests with all four models installed) - data (channel order, 6 channels, 7 classes, 100 samples/window, no leakage,
+`python -m pytest -q` (62 tests with all four models installed) - data (channel order, 6 channels, 7 classes, 100 samples/window, no leakage,
 windows never cross gaps, phone and non-protocol data excluded, train-only normalisation, masking of exactly the
 intended channels, holdout separation), models (shapes, configurability, discovery, missing/broken plug-ins, drop-in
 dummy plug-in, template validity), federated (weighted FedAvg incl. integer buffers, FedProx penalty and gradient,
@@ -328,7 +330,7 @@ fallback), dashboard (every page renders; selector resolves the exact run; toggl
 * Model selection uses full-sensor validation F1.
 * SIDDHA timestamps are per-recording relative times from the authors' reconstruction.
 * CPU-only environment; hyper-parameters were not extensively tuned.
-* FL results are not part of the preliminary submission. FL gives no privacy guarantee by itself (no differential
+* FL gives no privacy guarantee by itself (no differential
   privacy or secure aggregation).
 
 ## 14. Smoke results vs scientific results

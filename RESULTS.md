@@ -1,7 +1,7 @@
-# Preliminary results: smartwatch only, 7 activities
+# Results: smartwatch only, 7 activities
 
 All numbers are read from `artifacts/runs/*` (test set = 8 unseen subjects: 12, 20, 22, 27, 30, 32, 46, 47;
-1,960 windows). Model selection used only the 8 validation subjects. Generated 2026-10-28.
+1,960 windows). Model selection used only the 8 validation subjects.
 
 ## All four models (test Macro-F1, mean ± std over seeds 42, 43, 44)
 
@@ -13,7 +13,27 @@ All numbers are read from `artifacts/runs/*` (test set = 8 unseen subjects: 12, 
 | SNN | 171,783 | 0.695 ± 0.028 | 0.127 ± 0.003 | 0.202 ± 0.021 |
 
 All four use the same split, windows and normalisation. The SNN used its own training settings (see README section 13).
-The rest of this file details the CNN-LSTM.
+
+## Federated training (test Macro-F1, mean ± std over seeds 42, 43, 44)
+
+35 clients, one per training person, up to 100 rounds × 2 local epochs. FedProx uses μ = 0.01.
+
+| Model | Training | Both sensors | Accelerometer missing | Gyroscope missing |
+|---|---|---:|---:|---:|
+| CNN-LSTM | Centralized | 0.873 ± 0.010 | 0.588 ± 0.064 | 0.374 ± 0.050 |
+| CNN-LSTM | FedAvg | 0.807 ± 0.005 | 0.409 ± 0.012 | 0.364 ± 0.015 |
+| CNN-LSTM | FedProx | 0.804 ± 0.018 | 0.417 ± 0.052 | 0.366 ± 0.008 |
+| TCN | Centralized | 0.835 ± 0.015 | 0.536 ± 0.036 | 0.255 ± 0.065 |
+| TCN | FedAvg | 0.677 ± 0.019 | 0.303 ± 0.032 | 0.396 ± 0.079 |
+| TCN | FedProx | 0.675 ± 0.019 | 0.303 ± 0.032 | 0.395 ± 0.082 |
+| 1D CNN | Centralized | 0.827 ± 0.032 | 0.493 ± 0.014 | 0.383 ± 0.015 |
+| 1D CNN | FedAvg | 0.761 ± 0.022 | 0.312 ± 0.060 | 0.357 ± 0.007 |
+| 1D CNN | FedProx | 0.764 ± 0.015 | 0.312 ± 0.065 | 0.358 ± 0.012 |
+| SNN | Centralized | 0.695 ± 0.028 | 0.127 ± 0.003 | 0.202 ± 0.021 |
+| SNN | FedAvg | 0.712 ± 0.008 | 0.134 ± 0.020 | 0.317 ± 0.042 |
+| SNN | FedProx | 0.712 ± 0.010 | 0.134 ± 0.018 | 0.324 ± 0.041 |
+
+The rest of this file details the centralized CNN-LSTM.
 
 ## Setup
 
@@ -60,9 +80,6 @@ Sitting → Standing (64), Standing → Kicking (58).
    without the accelerometer to 0.59. (This is with zero-filling a model trained on both sensors.)
 3. Stairs is the hardest class, mostly confused with walking.
 
-## Not done in this preliminary submission
+## Earlier setup
 
-* Federated learning (FedAvg / FedProx) runs: the code is in place and tested, but not run for this protocol.
-* 1D CNN, TCN and SNN: plug-in slots exist; teammates add their models.
-* The earlier 18-activity / 12-channel (phone + watch) results are archived in
-  `artifacts/archive_18class_12ch/` and are not part of this protocol.
+The earlier 18-activity / 12-channel (phone + watch) results are not part of this protocol and are not in this repository.
