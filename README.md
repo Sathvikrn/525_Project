@@ -2,6 +2,16 @@
 
 **Live website: https://sathvikrn.github.io/525_Project/** (nothing to install)
 
+**Team:** Colin Benites, Sathvik Nookala, and Anthony Wilson (University of Arizona)
+
+![SensorDrop home page: switching off the gyroscope changes the prediction from Jogging to Walking](docs/screenshots/sensordrop/home_demo.gif)
+
+*Switch off the gyroscope and the CNN-LSTM mistakes jogging for walking.*
+
+| SNN lesson | Centralized vs federated training |
+|---|---|
+| ![SNN lesson comparing a biological neuron with a spiking neuron](docs/screenshots/sensordrop/snn_lesson.png) | ![Test Macro-F1 for all four models with the accelerometer missing](docs/screenshots/sensordrop/federated_comparison.png) |
+
 ECE 425/525 Deep Learning Interactive Toolkit. A shared, model-agnostic pipeline that compares
 deep-learning architectures (CNN-LSTM, 1D CNN, TCN, SNN) for human activity recognition on the
 **real SIDDHA** dataset under **identical** data, subject split, normalisation, missing-sensor definitions
