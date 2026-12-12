@@ -1,0 +1,1 @@
+{"training":{"optimizer":"adam","lr":0.001,"weight_decay":0.0,"batch_size":64,"max_epochs":50,"patience":8,"class_weighted":false,"modality_dropout":0.0,"grad_clip":5.0},"federated":{"rounds":100,"local_epochs":2,"mu":0.01,"client_fraction":1.0,"patience_rounds":20}}
