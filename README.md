@@ -279,7 +279,7 @@ scaled to fit the screen, so pages do not scroll. *Beginner*: one animated page 
 TCN, federated learning on our 35 training people). *Intermediate*: interactive formulas (Maths of the Models) and
 real trained-model comparisons (data, live inference, metrics, curves, confusion matrices, embeddings, missing
 sensors, centralized vs FedAvg vs FedProx). *Advanced*: code map and an experiment builder that generates exact
-training commands. Every visual has an ⓘ guided tour and a `<->` button that opens the live source code with a
+training commands. Every visual has an **Explain** button (guided tour) and a **Code** button that opens the live source code with a
 line-by-line explanation beside it. Two earlier simulated federated what-if pages are kept in `content_archive/`.
 Adding or editing pages and visuals: **[CONTENT_GUIDE.md](CONTENT_GUIDE.md)**. Frontend development needs Node.js 20+
 (`cd web && npm install && npm run dev`); everyone else uses the committed build.
