@@ -349,3 +349,11 @@ fallback), dashboard (every page renders; selector resolves the exact run; toggl
 
 `artifacts/smoke/` contains 1-epoch / 2-round runs on a subject subset that only verify the software path; their
 numbers are meaningless as results. Scientific results are only the runs in `artifacts/runs/`, summarised in `RESULTS.md`.
+
+## 15. Acknowledgments
+
+* **Dataset:** [SIDDHA](https://doi.org/10.57967/hf/7708) (MIT licence), the reconstructed release of WISDM.
+* **Models:** all four models were trained for this project; no third-party pretrained models are used. The SNN draws on
+  the [snnTorch](https://snntorch.readthedocs.io/en/latest/) documentation and tutorial.
+* **Open-source libraries:** PyTorch, NumPy, pandas, PyArrow, scikit-learn, umap-learn, Plotly, Streamlit, FastAPI,
+  Uvicorn, Hugging Face Hub, React, React Router, Framer Motion, KaTeX, highlight.js, Marked, TypeScript and Vite.
